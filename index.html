@@ -1,0 +1,2250 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>AI 赋能销售 — 提示词生成器 | JCI 新山</title>
+<link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+<link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.1/font/bootstrap-icons.css" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Noto+Sans+SC:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+:root {
+  --brand-cyan: #00D4FF;
+  --brand-navy: #0A1628;
+  --brand-navy2: #0F1D32;
+  --brand-navy3: #152035;
+  --brand-orange: #FF6B35;
+  --brand-gray: #C7C7CC;
+  --brand-dark-gray: #8E8E93;
+}
+* { font-family: 'Noto Sans SC', 'Inter', sans-serif; }
+body { background: var(--brand-navy); color: #fff; }
+
+/* Navbar */
+.navbar { background: var(--brand-navy2) !important; border-bottom: 1px solid var(--brand-navy3); }
+.navbar-brand { color: var(--brand-cyan) !important; font-weight: 700; font-size: 1.2rem; }
+
+/* Hero */
+.hero {
+  background: linear-gradient(135deg, var(--brand-navy) 0%, var(--brand-navy2) 100%);
+  padding: 4rem 0 3rem;
+  text-align: center;
+  border-bottom: 2px solid rgba(0,212,255,0.2);
+}
+.hero h1 { font-size: 2.5rem; font-weight: 700; margin-bottom: 0.5rem; }
+.hero h1 span { color: var(--brand-cyan); }
+.hero .subtitle { color: var(--brand-gray); font-size: 1.1rem; margin-bottom: 2rem; }
+.hero .motto { color: var(--brand-orange); font-weight: 600; font-size: 1rem; margin-bottom: 1.5rem; }
+.stat-box { text-align: center; }
+.stat-box .number { font-size: 2rem; font-weight: 700; color: var(--brand-cyan); }
+.stat-box .label { color: var(--brand-dark-gray); font-size: 0.85rem; }
+
+/* Info Card */
+.info-card {
+  background: var(--brand-navy2);
+  border: 1px solid var(--brand-navy3);
+  border-radius: 12px;
+  padding: 2rem;
+  margin: 2rem 0;
+}
+.info-card h5 { color: var(--brand-cyan); }
+.rce-badge {
+  display: inline-block;
+  background: rgba(0,212,255,0.1);
+  border: 1px solid rgba(0,212,255,0.3);
+  border-radius: 8px;
+  padding: 0.5rem 1rem;
+  margin: 0.3rem;
+  color: var(--brand-cyan);
+  font-weight: 500;
+}
+
+/* Security */
+.security-card {
+  background: rgba(255,107,53,0.1);
+  border: 1px solid rgba(255,107,53,0.3);
+  border-radius: 12px;
+  padding: 1.5rem;
+  margin: 1.5rem 0;
+}
+.security-card h6 { color: var(--brand-orange); }
+
+/* Filter Buttons */
+.filter-section { padding: 1.5rem 0; position: sticky; top: 56px; z-index: 100; background: var(--brand-navy); }
+.filter-btn {
+  background: var(--brand-navy2);
+  border: 1px solid var(--brand-navy3);
+  color: var(--brand-gray);
+  border-radius: 20px;
+  padding: 0.4rem 1rem;
+  margin: 0.2rem;
+  cursor: pointer;
+  transition: all 0.2s;
+  font-size: 0.85rem;
+}
+.filter-btn:hover, .filter-btn.active {
+  background: rgba(0,212,255,0.15);
+  border-color: var(--brand-cyan);
+  color: var(--brand-cyan);
+}
+.template-count {
+  color: var(--brand-dark-gray);
+  font-size: 0.85rem;
+  margin-top: 0.5rem;
+}
+
+/* Template Cards */
+.template-card {
+  background: var(--brand-navy2);
+  border: 1px solid var(--brand-navy3);
+  border-radius: 12px;
+  margin-bottom: 1rem;
+  overflow: hidden;
+  transition: border-color 0.2s;
+}
+.template-card:hover { border-color: rgba(0,212,255,0.4); }
+.template-header {
+  padding: 1rem 1.5rem;
+  cursor: pointer;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+.template-header h6 { margin: 0; color: #fff; font-weight: 600; }
+.template-header .tool-badge {
+  background: rgba(0,212,255,0.1);
+  color: var(--brand-cyan);
+  border-radius: 12px;
+  padding: 0.2rem 0.6rem;
+  font-size: 0.75rem;
+  white-space: nowrap;
+}
+.template-body {
+  display: none;
+  padding: 0 1.5rem 1.5rem;
+  border-top: 1px solid var(--brand-navy3);
+}
+.template-body.show { display: block; }
+.template-body label {
+  color: var(--brand-cyan);
+  font-weight: 600;
+  font-size: 0.9rem;
+  margin-top: 1rem;
+  margin-bottom: 0.3rem;
+}
+.template-body textarea {
+  background: var(--brand-navy);
+  border: 1px solid var(--brand-navy3);
+  color: #fff;
+  border-radius: 8px;
+  width: 100%;
+  padding: 0.8rem;
+  font-size: 0.85rem;
+  resize: vertical;
+  min-height: 80px;
+}
+.template-body textarea:focus {
+  border-color: var(--brand-cyan);
+  outline: none;
+  box-shadow: 0 0 0 2px rgba(0,212,255,0.2);
+}
+
+/* Buttons */
+.btn-generate {
+  background: var(--brand-cyan);
+  color: var(--brand-navy);
+  border: none;
+  border-radius: 8px;
+  padding: 0.6rem 1.5rem;
+  font-weight: 600;
+  margin-top: 1rem;
+  margin-right: 0.5rem;
+}
+.btn-generate:hover { background: #33DDFF; color: var(--brand-navy); }
+.btn-copy {
+  background: var(--brand-orange);
+  color: #fff;
+  border: none;
+  border-radius: 8px;
+  padding: 0.6rem 1.5rem;
+  font-weight: 600;
+  margin-top: 1rem;
+}
+.btn-copy:hover { background: #FF8555; color: #fff; }
+
+/* Output */
+.output-area {
+  background: var(--brand-navy);
+  border: 1px solid var(--brand-navy3);
+  border-radius: 8px;
+  padding: 1rem;
+  margin-top: 1rem;
+  white-space: pre-wrap;
+  font-size: 0.85rem;
+  color: var(--brand-gray);
+  max-height: 300px;
+  overflow-y: auto;
+  display: none;
+}
+.output-area.show { display: block; }
+
+/* Tools Section */
+.tools-section {
+  background: var(--brand-navy2);
+  padding: 3rem 0;
+  margin-top: 2rem;
+}
+.tool-link {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 0.8rem 1rem;
+  background: var(--brand-navy);
+  border-radius: 8px;
+  margin-bottom: 0.5rem;
+  text-decoration: none;
+  color: #fff;
+  transition: border 0.2s;
+  border: 1px solid var(--brand-navy3);
+}
+.tool-link:hover { border-color: var(--brand-cyan); color: #fff; }
+.tool-link .tool-name { font-weight: 600; }
+.tool-link .tool-url { color: var(--brand-cyan); font-size: 0.85rem; }
+
+/* Instructor */
+.instructor {
+  background: var(--brand-navy2);
+  border-top: 2px solid rgba(0,212,255,0.2);
+  padding: 3rem 0;
+}
+.instructor h4 { color: var(--brand-cyan); }
+
+/* Footer */
+footer {
+  background: var(--brand-navy2);
+  border-top: 1px solid var(--brand-navy3);
+  padding: 2rem 0;
+  text-align: center;
+  color: var(--brand-dark-gray);
+  font-size: 0.85rem;
+}
+
+/* Toast */
+.toast-copied {
+  position: fixed;
+  top: 80px;
+  right: 20px;
+  background: var(--brand-cyan);
+  color: var(--brand-navy);
+  padding: 0.8rem 1.5rem;
+  border-radius: 8px;
+  font-weight: 600;
+  z-index: 9999;
+  display: none;
+  animation: fadeInOut 2s ease;
+}
+@keyframes fadeInOut {
+  0% { opacity: 0; transform: translateY(-10px); }
+  15% { opacity: 1; transform: translateY(0); }
+  85% { opacity: 1; }
+  100% { opacity: 0; }
+}
+
+@media (max-width: 768px) {
+  .hero h1 { font-size: 1.8rem; }
+  .filter-btn { font-size: 0.75rem; padding: 0.3rem 0.7rem; }
+}
+</style>
+</head>
+<body>
+
+<!-- Toast -->
+<div class="toast-copied" id="toast">✅ 已复制到剪贴板！</div>
+
+<!-- Navbar -->
+<nav class="navbar navbar-dark sticky-top">
+  <div class="container">
+    <span class="navbar-brand"><i class="bi bi-robot"></i> JCI 新山 — AI 提示词生成器</span>
+  </div>
+</nav>
+
+<!-- Hero -->
+<section class="hero">
+  <div class="container">
+    <h1>AI <span>赋能销售</span></h1>
+    <p class="subtitle">找到更多客户，赢在起跑线 — 提示词工具箱</p>
+    <p class="motto">「会用、懂用、好用、每天用」</p>
+    <div class="row justify-content-center">
+      <div class="col-4 col-md-2 stat-box"><div class="number">90</div><div class="label">提示词模板</div></div>
+      <div class="col-4 col-md-2 stat-box"><div class="number">9</div><div class="label">工具分类</div></div>
+      <div class="col-4 col-md-2 stat-box"><div class="number">400+</div><div class="label">服务企业</div></div>
+    </div>
+  </div>
+</section>
+
+<!-- Info Card -->
+<div class="container">
+  <div class="info-card">
+    <h5><i class="bi bi-lightbulb"></i> 如何使用？</h5>
+    <p>每个提示词都遵循<strong>「角色 × 情境 × 期望」</strong>三要素框架：</p>
+    <div>
+      <span class="rce-badge">👤 角色 — AI 扮演什么专家</span>
+      <span class="rce-badge">📋 情境 — 你的具体状况</span>
+      <span class="rce-badge">🎯 期望 — 你要什么产出</span>
+    </div>
+    <p class="mt-2" style="color: var(--brand-gray); font-size:0.9rem;">选择模板 → 修改为你的真实情况 → 点击产生 → 一键复制 → 贴到 AI 工具</p>
+  </div>
+
+  <!-- Security -->
+  <div class="security-card">
+    <h6><i class="bi bi-shield-exclamation"></i> 资安提醒</h6>
+    <ul style="margin:0; padding-left:1.2rem; color: var(--brand-gray); font-size:0.85rem;">
+      <li>不要输入公司机密资料（财务数据、客户个资、合约内容）</li>
+      <li>可用代号替代真实名称（如「客户 A」「产品 X」）</li>
+      <li>AI 产出的内容一定要人工核实后再使用</li>
+    </ul>
+  </div>
+</div>
+
+<!-- Filter -->
+<div class="filter-section">
+  <div class="container">
+    <div class="d-flex flex-wrap">
+      <button class="filter-btn active" onclick="filterTemplates('all')">全部</button>
+      <button class="filter-btn" onclick="filterTemplates('LLM 实战情境')">LLM 实战情境</button>
+      <button class="filter-btn" onclick="filterTemplates('AI 文案内容')">AI 文案内容</button>
+      <button class="filter-btn" onclick="filterTemplates('Gemini 图片')">Gemini 图片</button>
+      <button class="filter-btn" onclick="filterTemplates('Nano Banana')">Nano Banana</button>
+      <button class="filter-btn" onclick="filterTemplates('Manus 简报')">Manus 简报</button>
+      <button class="filter-btn" onclick="filterTemplates('Gemini Canvas')">Gemini Canvas</button>
+      <button class="filter-btn" onclick="filterTemplates('NLM 简报')">NLM 简报</button>
+      <button class="filter-btn" onclick="filterTemplates('Perplexity')">Perplexity</button>
+      <button class="filter-btn" onclick="filterTemplates('NLM 知识库')">NLM 知识库</button>
+    </div>
+    <div class="template-count" id="templateCount">显示 90 个模板</div>
+  </div>
+</div>
+
+<!-- Templates -->
+<div class="container" id="templateList">
+
+  <div class="template-card" data-category="LLM 实战情境">
+    <div class="template-header" onclick="toggleTemplate(0)">
+      <h6>LLM 实战情境 1：客户说「太贵了」</h6>
+      <span class="tool-badge">ChatGPT / Gemini / Grok</span>
+    </div>
+    <div class="template-body" id="body-0">
+      <label>👤 角色设定</label>
+      <textarea id="role-0" rows="3">你是一位拥有超过 40 年销售谈判经验的资深业务教练，专门帮助中小企业业务团队突破价格异议。你深谙消费者心理学，擅长用「提问式销售法」引导客户自己发现价值差异，而不是用硬推的方式反驳客户。你服务过的客户涵盖餐饮、零售、服务、制造等多个行业。</textarea>
+      <label>📋 情境描述</label>
+      <textarea id="ctx-0" rows="4">我是一家位于马来西亚新山的 B2B 服务商，专门提供企业数位转型解决方案。我的目标客户是一家有 50 名员工的中小企业老板，我们已经做过产品演示，他对功能很满意，但最后说「太贵了，别家比较便宜」。我知道竞争对手的产品缺乏售后支持，而我们提供 24 小时客服和免费培训。客户目前每月在手动流程上浪费大约 40 小时的人力。</textarea>
+      <label>🎯 期望产出</label>
+      <textarea id="exp-0" rows="4">请帮我产出 5 种不同角度的回应话术。每种话术要求：(1) 用「提问」方式让客户自己发现价值差异，绝对不要直接反驳他 (2) 每种话术控制在 80 字以内 (3) 语气像朋友之间的对话，不能有推销感 (4) 分别从这 5 个角度切入：时间成本、风险成本、机会成本、总拥有成本、长期投资回报。</textarea>
+      <div>
+        <button class="btn-generate" onclick="generatePrompt(0)"><i class="bi bi-magic"></i> 产生提示词</button>
+        <button class="btn-copy" onclick="copyPrompt(0)"><i class="bi bi-clipboard"></i> 一键复制</button>
+      </div>
+      <div class="output-area" id="output-0"></div>
+    </div>
+  </div>
+
+  <div class="template-card" data-category="LLM 实战情境">
+    <div class="template-header" onclick="toggleTemplate(1)">
+      <h6>LLM 实战情境 2：破冰开场设计</h6>
+      <span class="tool-badge">ChatGPT / Gemini / Grok</span>
+    </div>
+    <div class="template-body" id="body-1">
+      <label>👤 角色设定</label>
+      <textarea id="role-1" rows="3">你是一位拥有超过 40 年顾问式销售经验的业务大师，专门服务东南亚中小企业主。你了解马来西亚华人企业主的文化、价值观和经营压力，擅长在第一次见面时就建立深度信任感。你的风格是「先交朋友，再谈生意」，从不在初次见面就推销产品。</textarea>
+      <label>📋 情境描述</label>
+      <textarea id="ctx-1" rows="4">我即将拜访一位在新山经营餐饮连锁的老板，他叫陈先生，45 岁，白手起家，目前有 5 家分店（主打本地华人料理），员工约 80 人。他最近在考虑扩张到第 6 家分店，但担心人手不够和品质控管的问题。他的公司目前没有使用任何数位化管理系统，所有排班和库存都靠 Excel 和 WhatsApp。这是我们第一次见面，会面时间大约 30 分钟，地点在他的办公室。</textarea>
+      <label>🎯 期望产出</label>
+      <textarea id="exp-1" rows="4">请设计一份 3 分钟的破冰开场话术，要求：(1) 开头不要提任何产品或服务，纯粹建立关系 (2) 用 2-3 个提问开场，让他觉得我真的做过功课、懂餐饮业的痛 (3) 自然地让他聊起自己的创业故事和扩张计划 (4) 语气要像一个懂行的朋友在聊天，不是业务员在拜访 (5) 最后要有一句自然的过渡句，可以引导到后续的需求讨论。</textarea>
+      <div>
+        <button class="btn-generate" onclick="generatePrompt(1)"><i class="bi bi-magic"></i> 产生提示词</button>
+        <button class="btn-copy" onclick="copyPrompt(1)"><i class="bi bi-clipboard"></i> 一键复制</button>
+      </div>
+      <div class="output-area" id="output-1"></div>
+    </div>
+  </div>
+
+  <div class="template-card" data-category="LLM 实战情境">
+    <div class="template-header" onclick="toggleTemplate(2)">
+      <h6>LLM 实战情境 3：产品比较话术</h6>
+      <span class="tool-badge">ChatGPT / Gemini / Grok</span>
+    </div>
+    <div class="template-body" id="body-2">
+      <label>👤 角色设定</label>
+      <textarea id="role-2" rows="3">你是一位拥有超过 40 年 B2B 销售经验的业务总监，专精于顾问式销售。你的核心原则是「永远不攻击竞争对手」，而是用价值差异和客户利益来说服客户。你深信「客户买的不是产品，是解决问题的方案」，擅长把竞品比较转化为价值讨论。</textarea>
+      <label>📋 情境描述</label>
+      <textarea id="ctx-2" rows="4">我的客户是一家新山的中型制造商，采购经理上周跟我说「另一家供应商也来报价了，他们的价格比你们便宜 15%，功能看起来也差不多」。我知道竞争对手的产品虽然初期价格低，但缺乏本地技术支持、没有客制化能力、而且他们的系统整合需要额外付费。我们的优势是：在地团队支持、可以客制化、系统整合免费、而且有 3 年保固（对手只有 1 年）。</textarea>
+      <label>🎯 期望产出</label>
+      <textarea id="exp-2" rows="4">请帮我准备一套完整的竞品比较回应策略：(1) 3 个不同维度的比较话术（品质保障、总成本分析、售后服务），每个维度 100 字 (2) 一个「冰山比喻」来说明「表面价格只是冰山一角」 (3) 最后一句收尾话术，让客户主动思考「便宜的代价是什么」。不要提到竞争对手的名字，只说「市场上的替代方案」。</textarea>
+      <div>
+        <button class="btn-generate" onclick="generatePrompt(2)"><i class="bi bi-magic"></i> 产生提示词</button>
+        <button class="btn-copy" onclick="copyPrompt(2)"><i class="bi bi-clipboard"></i> 一键复制</button>
+      </div>
+      <div class="output-area" id="output-2"></div>
+    </div>
+  </div>
+
+  <div class="template-card" data-category="LLM 实战情境">
+    <div class="template-header" onclick="toggleTemplate(3)">
+      <h6>LLM 实战情境 4：WhatsApp 跟进讯息</h6>
+      <span class="tool-badge">ChatGPT / Gemini / Grok</span>
+    </div>
+    <div class="template-body" id="body-3">
+      <label>👤 角色设定</label>
+      <textarea id="role-3" rows="3">你是一位拥有超过 40 年销售心理学研究经验的业务教练，精通行为经济学中的「损失规避」「锚定效应」和「紧迫感营造」等心理学原理。你擅长设计不会让客户感到压力、但能有效推动决策的跟进讯息。你的风格是「关心在前，成交在后」。</textarea>
+      <label>📋 情境描述</label>
+      <textarea id="ctx-3" rows="4">我的客户是一位在新山经营 3 家美容院的老板娘，林小姐，38 岁。我们已经见面谈了 3 次，她对我们的美容院管理系统（含预约、库存、会员管理）非常认同，也承认目前用 Excel 管理 3 家店确实很辛苦。但她一直说「让我再想想」「不急」「等旺季过了再说」。已经拖了 2 个月了。她最近跟我提到，有一位客户因为预约出错而投诉，还有一批产品因为库存没追踪而过期了。</textarea>
+      <label>🎯 期望产出</label>
+      <textarea id="exp-3" rows="4">请帮我设计一则 WhatsApp 跟进讯息，要求：(1) 控制在 200 字以内 (2) 开头要自然地关心她最近的生意状况 (3) 巧妙地用「损失规避」的角度，让她感受到「每拖一天就在损失什么」 (4) 提供一个低门槛的下一步（不是马上签约，而是「免费试用一周」或「帮你做一次免费的流程诊断」） (5) 语气温暖、像朋友关心，绝对不能有催促感。</textarea>
+      <div>
+        <button class="btn-generate" onclick="generatePrompt(3)"><i class="bi bi-magic"></i> 产生提示词</button>
+        <button class="btn-copy" onclick="copyPrompt(3)"><i class="bi bi-clipboard"></i> 一键复制</button>
+      </div>
+      <div class="output-area" id="output-3"></div>
+    </div>
+  </div>
+
+  <div class="template-card" data-category="LLM 实战情境">
+    <div class="template-header" onclick="toggleTemplate(4)">
+      <h6>LLM 实战情境 5：产品规格翻译成白话文</h6>
+      <span class="tool-badge">ChatGPT / Gemini / Grok</span>
+    </div>
+    <div class="template-body" id="body-4">
+      <label>👤 角色设定</label>
+      <textarea id="role-4" rows="3">你是一位拥有超过 40 年产品行销经验的技术翻译专家，你最大的本事是「把 PhD 的东西翻译成小学生都听得懂的话」。你服务过的客户从半导体到食品业都有，核心能力是找到产品最打动人心的卖点，用客户关心的语言（不是工程师的语言）来表达。</textarea>
+      <label>📋 情境描述</label>
+      <textarea id="ctx-4" rows="4">我的公司销售工业级空气净化设备，客户是一家新山的食品加工厂老板，他拿到我们 10 页的产品规格书后说「我看不懂这些技术参数，这到底跟我工厂有什么关系？」。产品核心参数包括：HEPA H14 等级过滤、CADR 800m³/h、PM2.5 去除率 99.97%、噪音 ≤55dB、功耗 280W、适用面积 120m²。客户最关心的是：能不能帮他通过食品安全稽核、员工会不会嫌吵、电费会不会很贵。</textarea>
+      <label>🎯 期望产出</label>
+      <textarea id="exp-4" rows="4">请帮我做三件事：(1) 用 3 句大白话说完这台机器在做什么、为什么他需要（每句话要打中食品厂老板的痛点） (2) 列出 3 个「你一定要知道」的注意事项，每项用生活化比喻让他秒懂 (3) 设计一个 30 秒的口头说明脚本，让我在见面时可以不看规格书、直接用白话文跟老板解释。</textarea>
+      <div>
+        <button class="btn-generate" onclick="generatePrompt(4)"><i class="bi bi-magic"></i> 产生提示词</button>
+        <button class="btn-copy" onclick="copyPrompt(4)"><i class="bi bi-clipboard"></i> 一键复制</button>
+      </div>
+      <div class="output-area" id="output-4"></div>
+    </div>
+  </div>
+
+  <div class="template-card" data-category="LLM 实战情境">
+    <div class="template-header" onclick="toggleTemplate(5)">
+      <h6>LLM 实战情境 6：说服决策者身边的人</h6>
+      <span class="tool-badge">ChatGPT / Gemini / Grok</span>
+    </div>
+    <div class="template-body" id="body-5">
+      <label>👤 角色设定</label>
+      <textarea id="role-5" rows="3">你是一位拥有超过 40 年家族企业顾问经验的沟通专家，你非常了解华人企业中「太太 / 合伙人 / 二代」在决策过程中的关键影响力。你擅长设计「给第三方看」的说明文件，用「保护家庭/事业」的角度来消除非直接决策者的疑虑。你的语言风格温和、有说服力、不带压力。</textarea>
+      <label>📋 情境描述</label>
+      <textarea id="ctx-5" rows="4">我的客户陈老板（55 岁，经营五金批发生意 25 年）对我们的 ERP 系统方案已经完全认同，预算 RM 80,000，他说「方案很好，但我要跟太太商量。我太太管财务的。」陈太太没有参加过任何一次产品演示，她只知道「要花 8 万块买一个系统」，可能会觉得「现在的方式也用得好好的，为什么要花这笔钱」。陈老板私下跟我说，太太比较保守，对科技的东西不太信任。</textarea>
+      <label>🎯 期望产出</label>
+      <textarea id="exp-5" rows="4">请帮我写一份给陈太太看的简要说明，要求：(1) 控制在 400 字以内 (2) 开头用「保护生意」和「省钱」的角度切入，不是「买系统」 (3) 用 3 个具体的数字说明投资回报（如：每月可以省多少人力成本、减少多少出错） (4) 完全不要有任何技术术语 (5) 语气像儿女在跟妈妈解释一个好的投资决定 (6) 最后留一个让她安心的句子（如分期付款、不满意退款等）。</textarea>
+      <div>
+        <button class="btn-generate" onclick="generatePrompt(5)"><i class="bi bi-magic"></i> 产生提示词</button>
+        <button class="btn-copy" onclick="copyPrompt(5)"><i class="bi bi-clipboard"></i> 一键复制</button>
+      </div>
+      <div class="output-area" id="output-5"></div>
+    </div>
+  </div>
+
+  <div class="template-card" data-category="LLM 实战情境">
+    <div class="template-header" onclick="toggleTemplate(6)">
+      <h6>LLM 实战情境 7：设计提案简报大纲</h6>
+      <span class="tool-badge">ChatGPT / Gemini / Grok</span>
+    </div>
+    <div class="template-body" id="body-6">
+      <label>👤 角色设定</label>
+      <textarea id="role-6" rows="3">你是一位拥有超过 40 年商业提案经验的资深策略顾问，你的提案成功率超过 70%。你擅长用「故事 + 数据 + 行动」三层架构打动客户，核心信念是「好提案不是推销产品，是帮客户看到一个更好的未来」。你精通各种提案框架，包括 SPIN、MEDDIC、Value Selling。</textarea>
+      <label>📋 情境描述</label>
+      <textarea id="ctx-6" rows="4">下周三下午我要跟一位在新山经营 3 家连锁洗衣店的老板做 30 分钟提案。他的公司有 50 名员工，目前用传统方式经营（纸本记录、电话预约、手动排班），最近因为扩张到第 3 家店，管理出现很多问题：订单遗失、排班冲突、客户投诉增加。他之前没有用过任何数位化管理工具。我们的产品是一套洗衣店管理系统（含线上预约、自动排班、客户 CRM、财务报表），年费 RM 18,000。</textarea>
+      <label>🎯 期望产出</label>
+      <textarea id="exp-6" rows="4">请设计一份 30 分钟提案简报大纲（7 页），每页要有明确的标题和 3-5 个要点：(1) 开场故事（1 分钟）— 用一个类似客户的成功转型故事 (2) 他的 3 大经营痛点（用他会说的话来描述） (3) 我们的解决方案（用图表化方式呈现） (4) 投资回报分析（具体到每月省多少钱） (5) 一个类似产业的成功案例 (6) 价格方案（含分期选项） (7) 下一步行动（免费试用 14 天）。</textarea>
+      <div>
+        <button class="btn-generate" onclick="generatePrompt(6)"><i class="bi bi-magic"></i> 产生提示词</button>
+        <button class="btn-copy" onclick="copyPrompt(6)"><i class="bi bi-clipboard"></i> 一键复制</button>
+      </div>
+      <div class="output-area" id="output-6"></div>
+    </div>
+  </div>
+
+  <div class="template-card" data-category="LLM 实战情境">
+    <div class="template-header" onclick="toggleTemplate(7)">
+      <h6>LLM 实战情境 8：年度客户回顾报告</h6>
+      <span class="tool-badge">ChatGPT / Gemini / Grok</span>
+    </div>
+    <div class="template-body" id="body-7">
+      <label>👤 角色设定</label>
+      <textarea id="role-7" rows="3">你是一位拥有超过 40 年客户关系管理经验的策略客户总监，你坚信「最好的新生意来自老客户」。你擅长通过年度回顾来深化客户关系、发现新需求、并自然地创造追加销售和转介绍的机会。你的回顾报告风格是「让客户觉得被重视」，而不是「被推销」。</textarea>
+      <label>📋 情境描述</label>
+      <textarea id="ctx-7" rows="4">我的老客户张先生经营一家新山的物流公司，我们合作已经 3 年了。3 年前他的公司只有 2 辆货车和 10 名员工，现在已经扩到 8 辆货车和 35 名员工。他目前只使用我们的基础版车队管理系统（每月 RM 500），但他的规模已经需要升级到进阶版（含路线优化、油耗分析、客户端追踪，每月 RM 1,500）。最近他提到送货延迟投诉变多了、油费占成本比例越来越高。</textarea>
+      <label>🎯 期望产出</label>
+      <textarea id="exp-7" rows="4">请帮我产出一份「年度合作回顾报告」的完整大纲，包含：(1) 3 年前 vs 现在的成长对比（用数据说话） (2) 使用我们系统后带来的 3 个具体成效（要有百分比） (3) 根据他目前的规模，找出 3 个可能的效率缺口 (4) 自然地带出进阶版功能如何解决这些缺口 (5) 一个转介绍的请求话术（「您身边有没有也在做物流的朋友...」）。整体语气是「恭喜你成长了，我们来看看怎么让下一年更好」。</textarea>
+      <div>
+        <button class="btn-generate" onclick="generatePrompt(7)"><i class="bi bi-magic"></i> 产生提示词</button>
+        <button class="btn-copy" onclick="copyPrompt(7)"><i class="bi bi-clipboard"></i> 一键复制</button>
+      </div>
+      <div class="output-area" id="output-7"></div>
+    </div>
+  </div>
+
+  <div class="template-card" data-category="LLM 实战情境">
+    <div class="template-header" onclick="toggleTemplate(8)">
+      <h6>LLM 实战情境 9：陌生市场客户挖掘</h6>
+      <span class="tool-badge">ChatGPT / Gemini / Grok</span>
+    </div>
+    <div class="template-body" id="body-8">
+      <label>👤 角色设定</label>
+      <textarea id="role-8" rows="3">你是一位拥有超过 40 年市场开发经验的顶尖商业顾问，专精于东南亚中小企业市场。你曾帮助超过 200 家企业成功进入新市场，你的核心方法论是「先找痛点，再卖解方」。你特别了解马来西亚新山地区的商业生态、华人企业文化、以及各产业的竞争格局。</textarea>
+      <label>📋 情境描述</label>
+      <textarea id="ctx-8" rows="4">我是一家提供企业培训服务的公司，过去主要服务制造业客户。现在我想开发「连锁餐饮」这个新市场，但我之前完全没有餐饮行业的客户。新山地区有很多华人经营的餐饮连锁（茶餐室、火锅店、烘焙连锁等），规模从 3 家到 20 家分店不等。我的培训服务包括：团队管理、服务品质提升、数位化转型、行销策略。我需要了解这个市场的核心痛点和如何切入。</textarea>
+      <label>🎯 期望产出</label>
+      <textarea id="exp-8" rows="4">请帮我完成以下分析：(1) 列出连锁餐饮业最常见的 5 个经营痛点（要具体到「老板每天在烦什么」的程度） (2) 每个痛点对应我的培训服务可以如何解决（要有具体的课程名称和预期效果） (3) 3 个冷开发的切入话术（分别用在 WhatsApp 初次联系、LinkedIn 私讯、和面对面活动时的自我介绍） (4) 建议我应该先从哪类餐饮客户下手（最容易成交的细分市场）。</textarea>
+      <div>
+        <button class="btn-generate" onclick="generatePrompt(8)"><i class="bi bi-magic"></i> 产生提示词</button>
+        <button class="btn-copy" onclick="copyPrompt(8)"><i class="bi bi-clipboard"></i> 一键复制</button>
+      </div>
+      <div class="output-area" id="output-8"></div>
+    </div>
+  </div>
+
+  <div class="template-card" data-category="LLM 实战情境">
+    <div class="template-header" onclick="toggleTemplate(9)">
+      <h6>LLM 实战情境 10：现有客户交叉销售</h6>
+      <span class="tool-badge">ChatGPT / Gemini / Grok</span>
+    </div>
+    <div class="template-body" id="body-9">
+      <label>👤 角色设定</label>
+      <textarea id="role-9" rows="3">你是一位拥有超过 40 年策略客户管理经验的业务总监，你的核心理念是「一个老客户的终身价值，抵得过 10 个新客户」。你擅长从现有客户中发掘新商机，方法是「先帮客户解决新问题，交叉销售自然发生」。你从不做硬推式的追加销售，而是通过深入了解客户的业务变化来创造需求。</textarea>
+      <label>📋 情境描述</label>
+      <textarea id="ctx-9" rows="4">我的老客户李先生经营一家新山的电子商务公司，年营业额约 RM 500 万。他目前使用我们的 A 产品（网站建设和 SEO 服务，月费 RM 2,000），合作 2 年了，对服务很满意。但我们公司还有 B 产品（社群行销自动化，月费 RM 1,500）和 C 产品（数据分析和客户画像，月费 RM 1,000）。最近他跟我提到，他的 Shopee 和 Lazada 店铺流量下降了 20%，而且他开始做 TikTok 直播但「效果不太好」。他的行销团队只有 2 个人，明显忙不过来。</textarea>
+      <label>🎯 期望产出</label>
+      <textarea id="exp-9" rows="4">请帮我设计一套交叉销售策略：(1) 一封「关心近况」的 Email（300 字，开头关心他的电商挑战，完全不提我的产品） (2) 3 个自然带出 B 和 C 产品的话术（从他的痛点出发，不是从产品功能出发） (3) 一个转介绍的请求话术（「你在电商圈应该认识不少同行...」） (4) 建议先推 B 还是 C，为什么（基于他目前的痛点优先级）。</textarea>
+      <div>
+        <button class="btn-generate" onclick="generatePrompt(9)"><i class="bi bi-magic"></i> 产生提示词</button>
+        <button class="btn-copy" onclick="copyPrompt(9)"><i class="bi bi-clipboard"></i> 一键复制</button>
+      </div>
+      <div class="output-area" id="output-9"></div>
+    </div>
+  </div>
+
+  <div class="template-card" data-category="AI 文案内容">
+    <div class="template-header" onclick="toggleTemplate(10)">
+      <h6>文案情境 1：餐饮业 — 新菜单上市</h6>
+      <span class="tool-badge">ChatGPT</span>
+    </div>
+    <div class="template-body" id="body-10">
+      <label>👤 角色设定</label>
+      <textarea id="role-10" rows="3">你是一位拥有超过 40 年餐饮行销经验的社群内容大师，专门服务马来西亚华人餐饮品牌。你擅长用带有人情味、烟火气的文案风格，让食客看到文字就流口水。你深谙 Facebook、Instagram、WhatsApp 三个平台在马来西亚华人社群的不同使用习惯和最佳发文策略。</textarea>
+      <label>📋 情境描述</label>
+      <textarea id="ctx-10" rows="4">我经营一家在新山有 5 家分店的华人料理连锁餐厅「陈记叻沙」，即将推出全新的「古早味椰浆叻沙套餐」，售价 RM25，套餐含叻沙一碗 + 特制虾饼 2 片 + 薏米水。使用新鲜椰浆和阿嫲传承的手工辣椒酱，限时供应一个月。我们的目标客群是 25-45 岁的新山本地华人上班族和家庭客。餐厅风格是「怀旧但不老派」。</textarea>
+      <label>🎯 期望产出</label>
+      <textarea id="exp-10" rows="4">请一次产出 3 个平台的文案：(1) Facebook 贴文（250 字，含阿嫲传承的故事感、强调限时一个月、附上 CTA 引导分享标记朋友） (2) Instagram 短文（120 字 + 15 个精准 hashtag，要能吸引美食 KOL 转发） (3) WhatsApp 群发讯息（80 字以内，含 emoji，让人看了马上想转发给朋友说「走，去吃！」）。三个版本的核心信息要一致但语气要配合各平台特性。</textarea>
+      <div>
+        <button class="btn-generate" onclick="generatePrompt(10)"><i class="bi bi-magic"></i> 产生提示词</button>
+        <button class="btn-copy" onclick="copyPrompt(10)"><i class="bi bi-clipboard"></i> 一键复制</button>
+      </div>
+      <div class="output-area" id="output-10"></div>
+    </div>
+  </div>
+
+  <div class="template-card" data-category="AI 文案内容">
+    <div class="template-header" onclick="toggleTemplate(11)">
+      <h6>文案情境 2：零售业 — 周年庆促销</h6>
+      <span class="tool-badge">ChatGPT</span>
+    </div>
+    <div class="template-body" id="body-11">
+      <label>👤 角色设定</label>
+      <textarea id="role-11" rows="3">你是一位拥有超过 40 年零售行销经验的促销活动文案高手，你写的促销文案曾帮助无数品牌创下单日营业额纪录。你的核心技巧是制造「错过就没有」的紧迫感和「不买会后悔」的 FOMO 效应，同时保持品牌调性不变。你特别了解马来西亚华人消费者的购物心理。</textarea>
+      <label>📋 情境描述</label>
+      <textarea id="ctx-11" rows="4">我的服饰店「Style Avenue」在新山经营 10 年了，即将举办 10 周年庆活动，时间只有 3 天（周五到周日）。活动内容：全店 5 折起、满 RM200 送限量 10 周年环保袋（只有 100 个）、前 50 名进店送 RM20 现金券。店面位于 KSL City 二楼，主要客群是 20-35 岁的年轻女性上班族。我们的品牌定位是「平价时尚，不撞衫」。</textarea>
+      <label>🎯 期望产出</label>
+      <textarea id="exp-11" rows="4">请产出完整的促销文案组合：(1) Facebook 活动公告贴文（300 字，含倒数计时感、具体优惠细节、标记提醒朋友的 CTA） (2) Instagram Story 连续 3 则文案（每则 50 字 + 视觉概念描述，制造「即将开始」的期待感） (3) WhatsApp 群发讯息（100 字以内，含具体地址和营业时间，让人一看就想转发给闺蜜）。所有文案都要强调「只有 3 天」和「限量 100 个」。</textarea>
+      <div>
+        <button class="btn-generate" onclick="generatePrompt(11)"><i class="bi bi-magic"></i> 产生提示词</button>
+        <button class="btn-copy" onclick="copyPrompt(11)"><i class="bi bi-clipboard"></i> 一键复制</button>
+      </div>
+      <div class="output-area" id="output-11"></div>
+    </div>
+  </div>
+
+  <div class="template-card" data-category="AI 文案内容">
+    <div class="template-header" onclick="toggleTemplate(12)">
+      <h6>文案情境 3：房地产 — 新建案邀请函</h6>
+      <span class="tool-badge">ChatGPT</span>
+    </div>
+    <div class="template-body" id="body-12">
+      <label>👤 角色设定</label>
+      <textarea id="role-12" rows="3">你是一位拥有超过 40 年房地产行销经验的地产文案策略师，专精于马来西亚伊斯干达特区的房产市场。你擅长用数据和生活愿景来吸引投资人和自住买家，核心能力是把冰冷的建案规格转化成「让人想住进去」的生活画面。你了解新加坡人、本地华人、和国际买家的不同关注点。</textarea>
+      <label>📋 情境描述</label>
+      <textarea id="ctx-12" rows="4">新建案「The Meridian」位于新山 Iskandar Puteri 核心区，距离 RTS 捷运站步行 5 分钟（预计 2027 年通车），项目细节：3 房 2 卫公寓 RM450,000 起、面积 900-1,200 sqft、预计 2028 年交屋、发展商为本地上市公司、设施包括无边际泳池和空中花园。主要卖点：RTS 通车后新山到新加坡只要 5 分钟，预期房价涨幅 20-30%。目标客群：新加坡投资客和本地年轻家庭。</textarea>
+      <label>🎯 期望产出</label>
+      <textarea id="exp-12" rows="4">请产出 3 个不同渠道的文案：(1) 投资人 Email 邀请函（400 字，强调投资回报率、RTS 红利、与新加坡房价的比较，语气专业但不枯燥） (2) LinkedIn 专业贴文（200 字，针对新加坡中高收入专业人士，强调跨境通勤生活方式） (3) WhatsApp 邀请讯息（100 字，简短有力，含开放日日期和预约看房的 CTA）。每个版本都要包含至少 2 个具体数据来增加可信度。</textarea>
+      <div>
+        <button class="btn-generate" onclick="generatePrompt(12)"><i class="bi bi-magic"></i> 产生提示词</button>
+        <button class="btn-copy" onclick="copyPrompt(12)"><i class="bi bi-clipboard"></i> 一键复制</button>
+      </div>
+      <div class="output-area" id="output-12"></div>
+    </div>
+  </div>
+
+  <div class="template-card" data-category="AI 文案内容">
+    <div class="template-header" onclick="toggleTemplate(13)">
+      <h6>文案情境 4：美容院 — 母亲节优惠</h6>
+      <span class="tool-badge">ChatGPT</span>
+    </div>
+    <div class="template-body" id="body-13">
+      <label>👤 角色设定</label>
+      <textarea id="role-13" rows="3">你是一位拥有超过 40 年美容产业行销经验的品牌内容专家，专门服务马来西亚华人社区的美容和养生品牌。你擅长用温暖感性、打动人心的文案风格来吸引女性客群，核心理念是「美容不是奢侈品，是对自己的投资」。你深谙节日行销的情感营销技巧。</textarea>
+      <label>📋 情境描述</label>
+      <textarea id="ctx-13" rows="4">我经营一家名为「悦颜」的美容中心，在新山有 2 家分店。母亲节活动方案：「带妈妈来做脸部护理，妈妈全额免费」（原价 RM180 的深层保湿护理），活动限前 50 组（母女 / 母子同行），时间是母亲节前两周到母亲节当天。额外赠品：每组赠送一张「妈妈专属 VIP 卡」，之后单独来店享 8 折优惠。我们的品牌调性是「专业但温暖，像闺蜜一样照顾你的皮肤」。</textarea>
+      <label>🎯 期望产出</label>
+      <textarea id="exp-13" rows="4">请产出完整的母亲节行销文案：(1) Facebook 温馨故事型贴文（300 字，用「妈妈总是把最好的留给我们，这次换我们...」的叙事角度，要能让人看了想转发并标记自己的妈妈） (2) Instagram 图文搭配文案（150 字 + 视觉概念描述 + 10 个 hashtag，适合做成精美的图卡分享） (3) WhatsApp 转发型讯息（80 字 + emoji，设计成让客户愿意直接复制转发给朋友群的格式，含预约电话和分店地址）。</textarea>
+      <div>
+        <button class="btn-generate" onclick="generatePrompt(13)"><i class="bi bi-magic"></i> 产生提示词</button>
+        <button class="btn-copy" onclick="copyPrompt(13)"><i class="bi bi-clipboard"></i> 一键复制</button>
+      </div>
+      <div class="output-area" id="output-13"></div>
+    </div>
+  </div>
+
+  <div class="template-card" data-category="AI 文案内容">
+    <div class="template-header" onclick="toggleTemplate(14)">
+      <h6>文案情境 5：教育机构 — 新课程招生</h6>
+      <span class="tool-badge">ChatGPT</span>
+    </div>
+    <div class="template-body" id="body-14">
+      <label>👤 角色设定</label>
+      <textarea id="role-14" rows="3">你是一位拥有超过 40 年教育培训行业行销经验的内容策略师，专门帮助马来西亚的教育培训机构做招生推广。你擅长用成功学员故事和具体数据来说服目标客群，核心理念是「卖课程不是卖知识，是卖一个更好的未来」。你了解马来西亚上班族对进修课程的考虑因素：实用性、时间弹性、投资回报。</textarea>
+      <label>📋 情境描述</label>
+      <textarea id="ctx-14" rows="4">我经营一家英语培训中心「Global English Hub」，位于新山 Johor Bahru City Square 附近。新推出的「商务英语精修班」详情：12 周课程（每周六上午 10:00-13:00）、学费 RM2,400（可分 3 期）、小班制每班最多 12 人、由英国 CELTA 认证讲师授课、课程内容涵盖商务简报、Email 写作、谈判英语、视讯会议英语。目标客群：25-40 岁想升职加薪的上班族。已有学员成功案例：上期学员完课后 3 个月内有 5 位加薪或升职。</textarea>
+      <label>🎯 期望产出</label>
+      <textarea id="exp-14" rows="4">请产出 3 个渠道的招生文案：(1) LinkedIn 专业招生文（300 字，附学员见证故事，强调「投资 RM2,400 换一次升职机会」的 ROI 概念） (2) Facebook 广告文案 — 3 个版本做 A/B 测试（各 100 字，分别从「痛点切入」「数据切入」「故事切入」三个角度写） (3) 给企业 HR 的课程介绍 Email（200 字，强调可以开公司收据做培训报税、HRDC 可 claim）。</textarea>
+      <div>
+        <button class="btn-generate" onclick="generatePrompt(14)"><i class="bi bi-magic"></i> 产生提示词</button>
+        <button class="btn-copy" onclick="copyPrompt(14)"><i class="bi bi-clipboard"></i> 一键复制</button>
+      </div>
+      <div class="output-area" id="output-14"></div>
+    </div>
+  </div>
+
+  <div class="template-card" data-category="AI 文案内容">
+    <div class="template-header" onclick="toggleTemplate(15)">
+      <h6>文案情境 6：电商 — 产品上架描述</h6>
+      <span class="tool-badge">ChatGPT</span>
+    </div>
+    <div class="template-body" id="body-15">
+      <label>👤 角色设定</label>
+      <textarea id="role-15" rows="3">你是一位拥有超过 40 年电商运营经验的产品文案专家，你写的产品描述曾帮助超过 500 个 SKU 在 Shopee 和 Lazada 达到类目前三名。你的核心技能是写出高转换率的产品标题和描述，同时兼顾 SEO 关键字布局和消费者阅读体验。你特别了解马来西亚华人消费者在电商平台上的搜索习惯和购买决策因素。</textarea>
+      <label>📋 情境描述</label>
+      <textarea id="ctx-15" rows="4">我要在 Shopee 和 Lazada 同时上架一款砂拉越野生有机蜂蜜，产品详情：500ml 玻璃瓶装、产地砂拉越巴里奥高原（海拔 1,000 米以上）、当地原住民采集、未经高温处理保留活性酵素、通过 SGS 检测无农药残留、售价 RM89（同类产品均价 RM60-120）。目标客群：注重健康养生的 30-50 岁女性消费者。竞品劣势：大多数竞品是加工蜂蜜或澳洲/新西兰进口（价格 RM120+）。</textarea>
+      <label>🎯 期望产出</label>
+      <textarea id="exp-15" rows="4">请产出完整的电商上架文案：(1) Shopee 产品标题（含 SEO 关键字，80 字以内，要包含「砂拉越」「有机」「野生」「蜂蜜」「500ml」等核心关键字） (2) 产品描述（500 字，含 5 大卖点、产地故事、食用方法建议、适合送礼的场景描述，用短段落和表情符号增加可读性） (3) 3 版短广告文案（各 80 字，适合平台内付费广告投放，分别用「产地故事」「健康数据」「限时优惠」三个角度切入）。</textarea>
+      <div>
+        <button class="btn-generate" onclick="generatePrompt(15)"><i class="bi bi-magic"></i> 产生提示词</button>
+        <button class="btn-copy" onclick="copyPrompt(15)"><i class="bi bi-clipboard"></i> 一键复制</button>
+      </div>
+      <div class="output-area" id="output-15"></div>
+    </div>
+  </div>
+
+  <div class="template-card" data-category="AI 文案内容">
+    <div class="template-header" onclick="toggleTemplate(16)">
+      <h6>文案情境 7：专业服务 — LinkedIn 文章</h6>
+      <span class="tool-badge">ChatGPT</span>
+    </div>
+    <div class="template-body" id="body-16">
+      <label>👤 角色设定</label>
+      <textarea id="role-16" rows="3">你是一位拥有超过 40 年 B2B 专业服务行业内容策略经验的品牌顾问。你帮助过律师事务所、会计师事务所、管理顾问公司在 LinkedIn 上建立专业品牌形象。你的核心方法论是「教育式行销」— 通过分享专业知识来吸引潜在客户主动找上门，而不是推销。你了解马来西亚中小企业主对税务和财务规划的常见误解和焦虑。</textarea>
+      <label>📋 情境描述</label>
+      <textarea id="ctx-16" rows="4">我是一家位于新山的会计师事务所「卓越会计」的合伙人，事务所有 15 年历史，服务超过 200 家中小企业客户。我想在 LinkedIn 上写一篇关于「马来西亚中小企业税务规划的 5 个常见误区」的专业文章，目的是展现我的专业度、吸引新客户主动咨询。我的目标读者是年营业额 RM100 万到 RM1,000 万的中小企业老板。常见误区包括：以为公司赚钱才要做税务规划、不知道合法节税的方法、没有分开个人和公司账户、忽略 SST 的合规要求、不了解研发扣税优惠。</textarea>
+      <label>🎯 期望产出</label>
+      <textarea id="exp-16" rows="4">请产出完整的 LinkedIn 内容组合：(1) 一篇 600 字的 LinkedIn 专业文章（用「你以为...其实...」的结构来揭示每个误区，专业但用白话文写，每个误区附一个简短的真实案例或数据） (2) 文章摘要（150 字，可以当独立贴文发布，要能引发好奇心让人想点进去看全文） (3) 3 个引导互动的结尾问题（让读者在留言区分享自己的经验，增加文章的互动率和曝光率）。</textarea>
+      <div>
+        <button class="btn-generate" onclick="generatePrompt(16)"><i class="bi bi-magic"></i> 产生提示词</button>
+        <button class="btn-copy" onclick="copyPrompt(16)"><i class="bi bi-clipboard"></i> 一键复制</button>
+      </div>
+      <div class="output-area" id="output-16"></div>
+    </div>
+  </div>
+
+  <div class="template-card" data-category="AI 文案内容">
+    <div class="template-header" onclick="toggleTemplate(17)">
+      <h6>文案情境 8：保健品 — 小红书种草文</h6>
+      <span class="tool-badge">ChatGPT</span>
+    </div>
+    <div class="template-body" id="body-17">
+      <label>👤 角色设定</label>
+      <textarea id="role-17" rows="3">你是一位拥有超过 40 年健康产品行销经验的内容创作达人，同时精通小红书、Instagram Reels 和 TikTok 的内容创作规则。你擅长用真实体验分享的风格写「种草文」，让读者觉得是朋友在推荐而不是广告。你了解马来西亚和新加坡华人女性对美容保健品的消费心理：要有科学证据但不能太难懂、要有真实使用感受、要有前后对比。</textarea>
+      <label>📋 情境描述</label>
+      <textarea id="ctx-17" rows="4">我代理一款日本进口的胶原蛋白饮品「美肌源」，主打「28 天看得见的改变」。产品详情：每盒 30 包（每天一包，混水饮用）、售价 RM128、含 5,000mg 鱼胶原蛋白 + 维生素 C + 玻尿酸、日本 GMP 认证工厂生产、无糖配方（怕胖的人也能喝）。已有 50 位试用者的反馈数据：80% 表示皮肤保湿度提升、65% 表示细纹减少、90% 表示愿意回购。产品在 Shopee 有售。</textarea>
+      <label>🎯 期望产出</label>
+      <textarea id="exp-17" rows="4">请产出完整的多平台内容：(1) 小红书种草文（500 字，用第一人称「我」来写，像是自己的真实体验分享。结构：28 天打卡记录 → 第 7 天/第 14 天/第 28 天的变化 → 和市面其他品牌的比较 → 购买建议。语气要自然真实，不能像广告） (2) 15 个精准小红书 hashtag（要混搭流量大词和精准长尾词） (3) 一则 15 秒 Instagram Reel 脚本（含画面描述 + 旁白文字 + 背景音乐建议，主打「打开 → 冲泡 → 28 天对比」的快速展示）。</textarea>
+      <div>
+        <button class="btn-generate" onclick="generatePrompt(17)"><i class="bi bi-magic"></i> 产生提示词</button>
+        <button class="btn-copy" onclick="copyPrompt(17)"><i class="bi bi-clipboard"></i> 一键复制</button>
+      </div>
+      <div class="output-area" id="output-17"></div>
+    </div>
+  </div>
+
+  <div class="template-card" data-category="AI 文案内容">
+    <div class="template-header" onclick="toggleTemplate(18)">
+      <h6>文案情境 9：制造业 — B2B 展会邀请</h6>
+      <span class="tool-badge">ChatGPT</span>
+    </div>
+    <div class="template-body" id="body-18">
+      <label>👤 角色设定</label>
+      <textarea id="role-18" rows="3">你是一位拥有超过 40 年 B2B 工业行销经验的展会行销策略师，专精于帮助制造业企业最大化展会投资回报。你写的展会邀请函平均能达到 25% 的到访率（行业平均只有 8%）。你的核心方法是「不是邀请客户来看产品，是邀请他来解决问题」。你了解东南亚制造业的采购决策流程和关键考虑因素。</textarea>
+      <label>📋 情境描述</label>
+      <textarea id="ctx-18" rows="4">我们公司「精密自动化」专做工业自动包装解决方案，即将参加在吉隆坡会展中心（KLCC Convention Centre）举办的「Malaysia International Automation Technology Expo 2026」，展位号 A23（靠近入口的黄金位置）。这次展示的核心产品：全自动包装线（产能提升 300%、人力减少 60%、错误率降至 0.1%），已成功服务马来西亚和印尼的 50+ 家食品和消费品制造商。展会日期：2026 年 5 月 15-17 日。我们想邀请的目标客户是产线仍在用半自动或人工包装的中型制造商（年营收 RM500 万到 RM5,000 万）。</textarea>
+      <label>🎯 期望产出</label>
+      <textarea id="exp-18" rows="4">请产出完整的展会邀请内容组合：(1) 正式 Email 邀请函（350 字，开头不要说「我们要参展」，而是从客户的痛点切入 — 人工成本上升、品质不稳定，然后自然过渡到「我们有个方案想让你亲眼看看」，结尾附预约参观的日历链接） (2) LinkedIn 展会预告贴文（200 字，展示一个客户成功案例 + 预告展会现场有 live demo） (3) WhatsApp 简短邀请（100 字，含展位号、现场优惠 — 「展会期间下单享额外 10% 折扣」、以及一句让对方想转发给同事的 hook）。</textarea>
+      <div>
+        <button class="btn-generate" onclick="generatePrompt(18)"><i class="bi bi-magic"></i> 产生提示词</button>
+        <button class="btn-copy" onclick="copyPrompt(18)"><i class="bi bi-clipboard"></i> 一键复制</button>
+      </div>
+      <div class="output-area" id="output-18"></div>
+    </div>
+  </div>
+
+  <div class="template-card" data-category="AI 文案内容">
+    <div class="template-header" onclick="toggleTemplate(19)">
+      <h6>文案情境 10：服务业 — 客户见证改写</h6>
+      <span class="tool-badge">ChatGPT</span>
+    </div>
+    <div class="template-body" id="body-19">
+      <label>👤 角色设定</label>
+      <textarea id="role-19" rows="3">你是一位拥有超过 40 年品牌故事撰写经验的客户见证专家，你相信「一个好的客户故事胜过 100 页产品规格书」。你擅长把客户随口说的一句话转化成有画面感、有数据、有情感的品牌故事。你的方法论是「STAR 框架」：Situation（处境）→ Task（挑战）→ Action（行动）→ Result（成果），每个好故事都要让读者代入自己的情况。</textarea>
+      <label>📋 情境描述</label>
+      <textarea id="ctx-19" rows="4">我的客户王先生经营一家新山的室内设计公司，他使用我们的项目管理系统已经 1 年了。上周他在 WhatsApp 跟我说了这段话：「用了你们的系统之后，我每个月大概省了 20 个小时吧。以前什么都要自己弄，每个案子的进度都用 Excel 追踪，常常搞混。现在轻松多了，客户也满意很多，投诉变少了。上个月还多接了 3 个案子，因为有时间了。」他的公司有 8 名设计师，同时处理 15-20 个项目，年营业额约 RM200 万。</textarea>
+      <label>🎯 期望产出</label>
+      <textarea id="exp-19" rows="4">请用这段口述内容改写成 3 种不同用途的客户见证：(1) 150 字完整客户见证故事（用 STAR 框架，加入具体数据 — 省 20 小时 = 相当于多出一个兼职员工、投诉减少具体百分比、多接 3 个案子 = 额外 RM X 万营收） (2) 一句 30 字以内的推荐语（可以放在官网首页或名片上） (3) 一则 250 字的 Facebook 案例分享贴文（用第三人称写，带有故事弧线，结尾引导类似困扰的读者私讯了解）。</textarea>
+      <div>
+        <button class="btn-generate" onclick="generatePrompt(19)"><i class="bi bi-magic"></i> 产生提示词</button>
+        <button class="btn-copy" onclick="copyPrompt(19)"><i class="bi bi-clipboard"></i> 一键复制</button>
+      </div>
+      <div class="output-area" id="output-19"></div>
+    </div>
+  </div>
+
+  <div class="template-card" data-category="Gemini 图片">
+    <div class="template-header" onclick="toggleTemplate(20)">
+      <h6>Gemini 生图 1：餐饮 — 新品美食情境图</h6>
+      <span class="tool-badge">Gemini</span>
+    </div>
+    <div class="template-body" id="body-20">
+      <label>👤 角色设定</label>
+      <textarea id="role-20" rows="3">你是一位拥有超过 40 年食品摄影与视觉行销经验的创意总监，专精于用 AI 图片生成工具为餐饮品牌创造令人食欲大开的美食情境图。你了解光影、色温、摆盘构图对食客购买欲的影响。</textarea>
+      <label>📋 情境描述</label>
+      <textarea id="ctx-20" rows="4">我经营一家新山的华人料理连锁餐厅，即将推出新款「古早味椰浆叻沙」，售价 RM25。需要一张用于 Facebook 和 Instagram 宣传的美食情境图。餐厅风格是怀旧温馨，使用木桌和陶碗。</textarea>
+      <label>🎯 期望产出</label>
+      <textarea id="exp-20" rows="4">请帮我写一段 Gemini 图片生成指令：主体 — 一碗热腾腾的叻沙特写，上面有鲜虾、豆芽、薄荷叶；场景 — 复古木桌上，旁边有一杯冰薏米水和手工虾饼；风格 — 暖色调美食摄影风格，自然光从左侧45度照射，浅景深突出主菜；色调 — 暖橘黄色调，让人感受到温暖和食欲；构图 — 俯拍45度角，留出右上角空间放文字。请直接给我可以贴到 Gemini 的完整指令。</textarea>
+      <div>
+        <button class="btn-generate" onclick="generatePrompt(20)"><i class="bi bi-magic"></i> 产生提示词</button>
+        <button class="btn-copy" onclick="copyPrompt(20)"><i class="bi bi-clipboard"></i> 一键复制</button>
+      </div>
+      <div class="output-area" id="output-20"></div>
+    </div>
+  </div>
+
+  <div class="template-card" data-category="Gemini 图片">
+    <div class="template-header" onclick="toggleTemplate(21)">
+      <h6>Gemini 生图 2：零售 — 服饰穿搭场景图</h6>
+      <span class="tool-badge">Gemini</span>
+    </div>
+    <div class="template-body" id="body-21">
+      <label>👤 角色设定</label>
+      <textarea id="role-21" rows="3">你是一位拥有超过 40 年时尚零售视觉行销经验的创意总监，擅长用 AI 生成符合东南亚年轻女性审美的穿搭场景图。你了解马来西亚华人女性的时尚偏好和社群媒体的视觉趋势。</textarea>
+      <label>📋 情境描述</label>
+      <textarea id="ctx-21" rows="4">我的服饰店「Style Avenue」位于新山 KSL City，即将举办 10 周年庆促销。需要一张用于 Instagram 的穿搭场景图，展示我们的主打款式 — 适合办公室穿的轻熟女风格连衣裙，售价 RM89-159。</textarea>
+      <label>🎯 期望产出</label>
+      <textarea id="exp-21" rows="4">请帮我写 Gemini 图片生成指令：主体 — 一位 25-30 岁亚洲女性穿着浅蓝色 A 字连衣裙，手拿咖啡杯；场景 — 现代感的商场中庭，有自然采光和绿植；风格 — 韩系清新时尚摄影，自然不做作的姿态；色调 — 柔和的莫兰迪色系，干净清爽；构图 — 全身照，模特占画面 2/3，背景自然虚化。请直接给我可以贴到 Gemini 的完整指令。</textarea>
+      <div>
+        <button class="btn-generate" onclick="generatePrompt(21)"><i class="bi bi-magic"></i> 产生提示词</button>
+        <button class="btn-copy" onclick="copyPrompt(21)"><i class="bi bi-clipboard"></i> 一键复制</button>
+      </div>
+      <div class="output-area" id="output-21"></div>
+    </div>
+  </div>
+
+  <div class="template-card" data-category="Gemini 图片">
+    <div class="template-header" onclick="toggleTemplate(22)">
+      <h6>Gemini 生图 3：房地产 — 豪宅生活风格图</h6>
+      <span class="tool-badge">Gemini</span>
+    </div>
+    <div class="template-body" id="body-22">
+      <label>👤 角色设定</label>
+      <textarea id="role-22" rows="3">你是一位拥有超过 40 年房地产行销视觉经验的创意总监，专精于用高品质的生活风格图来吸引投资人和购房者。你了解新加坡和马来西亚高净值客户对居住空间的审美偏好。</textarea>
+      <label>📋 情境描述</label>
+      <textarea id="ctx-22" rows="4">新建案「The Meridian」位于新山 Iskandar Puteri，3 房公寓 RM450,000 起。需要一张用于 LinkedIn 和投资人 Email 的生活风格图，展示公寓的客厅空间和景观阳台。目标客群是新加坡中高收入专业人士。</textarea>
+      <label>🎯 期望产出</label>
+      <textarea id="exp-22" rows="4">请帮我写 Gemini 图片生成指令：主体 — 宽敞明亮的现代公寓客厅，落地窗外是城市天际线；场景 — 北欧极简风客厅，浅色木地板、灰色沙发、绿植点缀，阳台有无边际泳池远景；风格 — 高端室内设计杂志摄影风格，明亮通透；色调 — 冷暖交织，白色+原木色为主，金色细节点缀；构图 — 广角镜头，从客厅看向阳台和城市景观。请直接给我可以贴到 Gemini 的完整指令。</textarea>
+      <div>
+        <button class="btn-generate" onclick="generatePrompt(22)"><i class="bi bi-magic"></i> 产生提示词</button>
+        <button class="btn-copy" onclick="copyPrompt(22)"><i class="bi bi-clipboard"></i> 一键复制</button>
+      </div>
+      <div class="output-area" id="output-22"></div>
+    </div>
+  </div>
+
+  <div class="template-card" data-category="Gemini 图片">
+    <div class="template-header" onclick="toggleTemplate(23)">
+      <h6>Gemini 生图 4：美容 — 护肤产品使用情境图</h6>
+      <span class="tool-badge">Gemini</span>
+    </div>
+    <div class="template-body" id="body-23">
+      <label>👤 角色设定</label>
+      <textarea id="role-23" rows="3">你是一位拥有超过 40 年美容产业视觉行销经验的品牌形象顾问，擅长用 AI 生成让女性客户产生「我也想变这样」共鸣感的护肤产品图。你了解亚洲女性对肤质、氛围感和产品质感的审美标准。</textarea>
+      <label>📋 情境描述</label>
+      <textarea id="ctx-23" rows="4">我经营的美容中心「悦颜」推出新的深层保湿护理套餐（RM180），需要一张用于 Facebook 广告和 WhatsApp 群发的产品情境图。品牌调性是「专业但温暖，像闺蜜一样照顾你的皮肤」。</textarea>
+      <label>🎯 期望产出</label>
+      <textarea id="exp-23" rows="4">请帮我写 Gemini 图片生成指令：主体 — 一位 30 岁亚洲女性闭眼微笑，皮肤透亮有光泽，旁边摆放着护肤精华瓶；场景 — 柔和灯光的美容室，白色大理石台面上有绿叶和鲜花；风格 — 高端美容杂志风格，干净清透；色调 — 柔和的粉白色调，带有淡淡的金色光晕；构图 — 特写半身照，脸部占画面主体，产品自然融入画面左下角。请直接给我可以贴到 Gemini 的完整指令。</textarea>
+      <div>
+        <button class="btn-generate" onclick="generatePrompt(23)"><i class="bi bi-magic"></i> 产生提示词</button>
+        <button class="btn-copy" onclick="copyPrompt(23)"><i class="bi bi-clipboard"></i> 一键复制</button>
+      </div>
+      <div class="output-area" id="output-23"></div>
+    </div>
+  </div>
+
+  <div class="template-card" data-category="Gemini 图片">
+    <div class="template-header" onclick="toggleTemplate(24)">
+      <h6>Gemini 生图 5：健康 — 运动生活方式图</h6>
+      <span class="tool-badge">Gemini</span>
+    </div>
+    <div class="template-body" id="body-24">
+      <label>👤 角色设定</label>
+      <textarea id="role-24" rows="3">你是一位拥有超过 40 年健康产业行销经验的视觉内容策略师，专精于用 AI 生成传达「活力、健康、正能量」的生活方式图片。你了解东南亚健康养生市场的视觉趋势。</textarea>
+      <label>📋 情境描述</label>
+      <textarea id="ctx-24" rows="4">我代理一款日本进口的胶原蛋白饮品「美肌源」（RM128/盒），需要一张用于小红书种草文和 Instagram 贴文的运动生活方式图，展示产品融入日常健康生活的场景。目标客群是 30-45 岁注重健康的女性。</textarea>
+      <label>🎯 期望产出</label>
+      <textarea id="exp-24" rows="4">请帮我写 Gemini 图片生成指令：主体 — 一位 35 岁亚洲女性穿着运动服，做完瑜伽后手拿一杯冲泡好的胶原蛋白饮品微笑；场景 — 早晨阳光照进的客厅，瑜伽垫上放着水瓶和产品盒；风格 — 生活方式杂志摄影，自然真实不做作；色调 — 温暖的早晨金色光线，清新自然；构图 — 中景，人物和产品都清晰可见，背景有大面积自然光。请直接给我可以贴到 Gemini 的完整指令。</textarea>
+      <div>
+        <button class="btn-generate" onclick="generatePrompt(24)"><i class="bi bi-magic"></i> 产生提示词</button>
+        <button class="btn-copy" onclick="copyPrompt(24)"><i class="bi bi-clipboard"></i> 一键复制</button>
+      </div>
+      <div class="output-area" id="output-24"></div>
+    </div>
+  </div>
+
+  <div class="template-card" data-category="Gemini 图片">
+    <div class="template-header" onclick="toggleTemplate(25)">
+      <h6>Gemini 生图 6：教育 — 线上学习场景图</h6>
+      <span class="tool-badge">Gemini</span>
+    </div>
+    <div class="template-body" id="body-25">
+      <label>👤 角色设定</label>
+      <textarea id="role-25" rows="3">你是一位拥有超过 40 年教育产业行销经验的视觉设计顾问，擅长用 AI 生成传达「专业、成长、自信」的学习场景图。你了解马来西亚上班族对进修课程的期待和视觉偏好。</textarea>
+      <label>📋 情境描述</label>
+      <textarea id="ctx-25" rows="4">我的英语培训中心「Global English Hub」即将推出商务英语精修班（RM2,400/12 周），需要一张用于 LinkedIn 招生广告的学习场景图。要传达「投资自己、提升竞争力」的感觉。</textarea>
+      <label>🎯 期望产出</label>
+      <textarea id="exp-25" rows="4">请帮我写 Gemini 图片生成指令：主体 — 一位 30 岁亚洲男性专业人士坐在现代化教室里，面前有笔记本电脑，正在专注学习；场景 — 明亮的小班制教室，白板上有英文商务用语，旁边有 2-3 位同学在讨论；风格 — 企业培训宣传册风格，专业但亲和；色调 — 蓝白色调为主，传达专业和信任感；构图 — 中景偏特写，主角清晰，教室环境作为背景。请直接给我可以贴到 Gemini 的完整指令。</textarea>
+      <div>
+        <button class="btn-generate" onclick="generatePrompt(25)"><i class="bi bi-magic"></i> 产生提示词</button>
+        <button class="btn-copy" onclick="copyPrompt(25)"><i class="bi bi-clipboard"></i> 一键复制</button>
+      </div>
+      <div class="output-area" id="output-25"></div>
+    </div>
+  </div>
+
+  <div class="template-card" data-category="Gemini 图片">
+    <div class="template-header" onclick="toggleTemplate(26)">
+      <h6>Gemini 生图 7：电商 — 产品白底展示图</h6>
+      <span class="tool-badge">Gemini</span>
+    </div>
+    <div class="template-body" id="body-26">
+      <label>👤 角色设定</label>
+      <textarea id="role-26" rows="3">你是一位拥有超过 40 年电商视觉行销经验的产品摄影指导，专精于用 AI 生成高转换率的电商产品图。你了解 Shopee 和 Lazada 平台的图片规范、买家视觉偏好和提升点击率的构图技巧。</textarea>
+      <label>📋 情境描述</label>
+      <textarea id="ctx-26" rows="4">我要在 Shopee 上架一款砂拉越野生有机蜂蜜（500ml 玻璃瓶装，RM89），需要一张主图和一张场景图。产品卖点：原住民采集、未经高温处理、SGS 检测合格。竞品大多用普通的产品照，我想脱颖而出。</textarea>
+      <label>🎯 期望产出</label>
+      <textarea id="exp-26" rows="4">请帮我写两段 Gemini 图片生成指令。第一张主图：主体 — 500ml 玻璃瓶蜂蜜特写，瓶身上有蜂巢纹理标签，蜂蜜呈琥珀色透光；场景 — 纯白背景，瓶子下方有少许自然蜂蜜流淌；风格 — 电商产品摄影，干净锐利；色调 — 白底+琥珀金色。第二张场景图：主体 — 蜂蜜瓶放在原木砧板上，旁边有柠檬片和温水杯；场景 — 厨房早餐场景，阳光从窗户照入；风格 — 生活美学风格。</textarea>
+      <div>
+        <button class="btn-generate" onclick="generatePrompt(26)"><i class="bi bi-magic"></i> 产生提示词</button>
+        <button class="btn-copy" onclick="copyPrompt(26)"><i class="bi bi-clipboard"></i> 一键复制</button>
+      </div>
+      <div class="output-area" id="output-26"></div>
+    </div>
+  </div>
+
+  <div class="template-card" data-category="Gemini 图片">
+    <div class="template-header" onclick="toggleTemplate(27)">
+      <h6>Gemini 生图 8：制造业 — 现代化工厂形象图</h6>
+      <span class="tool-badge">Gemini</span>
+    </div>
+    <div class="template-body" id="body-27">
+      <label>👤 角色设定</label>
+      <textarea id="role-27" rows="3">你是一位拥有超过 40 年 B2B 工业行销经验的品牌视觉顾问，专精于帮制造业企业用 AI 生成展现「技术实力、品质保证、现代化」的企业形象图。你了解制造业客户在选择供应商时最重视的视觉信任元素。</textarea>
+      <label>📋 情境描述</label>
+      <textarea id="ctx-27" rows="4">我的公司「精密自动化」生产工业自动包装设备，即将参加吉隆坡的工业展。需要一张用于展位背板和 LinkedIn 公司页面的企业形象图。公司有 200 名员工、3 条现代化产线、服务 50+ 家食品制造客户。</textarea>
+      <label>🎯 期望产出</label>
+      <textarea id="exp-27" rows="4">请帮我写 Gemini 图片生成指令：主体 — 现代化的自动包装产线全景，机械手臂正在精准操作，LED 指示灯亮着蓝光；场景 — 宽敞明亮的无尘车间，地面反光干净，远处有工程师在监控面板前操作；风格 — 工业4.0企业宣传片质感，科技感强；色调 — 冷色调为主（蓝+银+白），局部有暖色 LED 点缀；构图 — 广角透视，展现产线的规模感和科技感。请直接给我可以贴到 Gemini 的完整指令。</textarea>
+      <div>
+        <button class="btn-generate" onclick="generatePrompt(27)"><i class="bi bi-magic"></i> 产生提示词</button>
+        <button class="btn-copy" onclick="copyPrompt(27)"><i class="bi bi-clipboard"></i> 一键复制</button>
+      </div>
+      <div class="output-area" id="output-27"></div>
+    </div>
+  </div>
+
+  <div class="template-card" data-category="Gemini 图片">
+    <div class="template-header" onclick="toggleTemplate(28)">
+      <h6>Gemini 生图 9：服务业 — 专业团队形象照</h6>
+      <span class="tool-badge">Gemini</span>
+    </div>
+    <div class="template-body" id="body-28">
+      <label>👤 角色设定</label>
+      <textarea id="role-28" rows="3">你是一位拥有超过 40 年企业品牌摄影经验的视觉总监，专精于用 AI 生成传达「专业、可信赖、亲和力」的团队形象照。你了解中小企业如何用一张好的团队照来提升品牌信任度和网站转换率。</textarea>
+      <label>📋 情境描述</label>
+      <textarea id="ctx-28" rows="4">我经营一家会计师事务所「卓越会计」，有 15 年历史、12 名员工。需要一张用于官网首页和 LinkedIn 公司页面的团队形象照。我们的品牌定位是「专业可靠的中小企业财务伙伴」，想展现专业但不冰冷的形象。</textarea>
+      <label>🎯 期望产出</label>
+      <textarea id="exp-28" rows="4">请帮我写 Gemini 图片生成指令：主体 — 8-10 位穿着商务休闲（不是西装）的亚洲专业人士，站在现代办公室里，表情自信微笑；场景 — 明亮的开放式办公室，有玻璃隔间、绿植和公司 logo 墙；风格 — 企业形象照，专业但有温度，不要太正式和僵硬；色调 — 明亮温暖，白色+木色+蓝色点缀；构图 — 团体照，前排 3-4 人坐着，后排站着，V 字形排列。请直接给我可以贴到 Gemini 的完整指令。</textarea>
+      <div>
+        <button class="btn-generate" onclick="generatePrompt(28)"><i class="bi bi-magic"></i> 产生提示词</button>
+        <button class="btn-copy" onclick="copyPrompt(28)"><i class="bi bi-clipboard"></i> 一键复制</button>
+      </div>
+      <div class="output-area" id="output-28"></div>
+    </div>
+  </div>
+
+  <div class="template-card" data-category="Gemini 图片">
+    <div class="template-header" onclick="toggleTemplate(29)">
+      <h6>Gemini 生图 10：通用 — 品牌社群封面图</h6>
+      <span class="tool-badge">Gemini</span>
+    </div>
+    <div class="template-body" id="body-29">
+      <label>👤 角色设定</label>
+      <textarea id="role-29" rows="3">你是一位拥有超过 40 年品牌设计经验的社群视觉策略师，专精于用 AI 生成高辨识度的社群平台封面图。你了解 Facebook、LinkedIn、YouTube 各平台的封面尺寸规范和视觉最佳实践。</textarea>
+      <label>📋 情境描述</label>
+      <textarea id="ctx-29" rows="4">我的公司需要更新 Facebook 粉丝专页和 LinkedIn 公司页面的封面图。公司名称是「Autolab」，品牌色是电光蓝（#00D4FF）和深蓝底（#0A1628），品牌金句是「你是机长，AI 是机组人员」。封面图需要传达「AI 实战培训专家」的定位。</textarea>
+      <label>🎯 期望产出</label>
+      <textarea id="exp-29" rows="4">请帮我写 Gemini 图片生成指令：主体 — 抽象的数位科技元素（如光线流动、数据粒子、神经网络纹理），中间留白区域放 logo 和标语；场景 — 深蓝色渐层背景，左侧有动感的蓝色光流；风格 — 科技品牌视觉风格，简洁大气，不要太花俏；色调 — 深蓝底色(#0A1628)搭配电光蓝(#00D4FF)的光效；构图 — Facebook 封面比例 820x312px，主要内容集中在中间 60% 区域（避免被头像遮挡）。请直接给我可以贴到 Gemini 的完整指令。</textarea>
+      <div>
+        <button class="btn-generate" onclick="generatePrompt(29)"><i class="bi bi-magic"></i> 产生提示词</button>
+        <button class="btn-copy" onclick="copyPrompt(29)"><i class="bi bi-clipboard"></i> 一键复制</button>
+      </div>
+      <div class="output-area" id="output-29"></div>
+    </div>
+  </div>
+
+  <div class="template-card" data-category="Nano Banana">
+    <div class="template-header" onclick="toggleTemplate(30)">
+      <h6>Nano Banana 1：咖啡厅场景 — 产品特写</h6>
+      <span class="tool-badge">Nano Banana</span>
+    </div>
+    <div class="template-body" id="body-30">
+      <label>👤 角色设定</label>
+      <textarea id="role-30" rows="3">你是一位拥有超过 40 年商业摄影经验的产品视觉专家，专精于用 Nano Banana 的四关键字结构（主体+颜色+场景+风格）来生成高品质的产品情境图。</textarea>
+      <label>📋 情境描述</label>
+      <textarea id="ctx-30" rows="4">我代理一款手工精品咖啡品牌，需要一张用于 Instagram 贴文的产品情境图。产品是 250g 包装的精品咖啡豆，包装是牛皮纸袋配黑色标签。希望营造「精品咖啡生活」的氛围。</textarea>
+      <label>🎯 期望产出</label>
+      <textarea id="exp-30" rows="4">请用 Nano Banana 四关键字结构写出生成指令：主体 — 一袋精品咖啡豆放在木桌上，旁边有一杯刚冲好的拿铁，上面有漂亮的拉花；颜色 — 暖棕色调为主，咖啡的深棕色、牛皮纸的浅棕色、拿铁的奶白色；场景 — 阳光洒进的咖啡厅窗边，有绿植和一本打开的书；风格 — Instagram 风格的美学摄影，浅景深柔和散景。请直接给我可以贴到 Nano Banana 的完整指令。</textarea>
+      <div>
+        <button class="btn-generate" onclick="generatePrompt(30)"><i class="bi bi-magic"></i> 产生提示词</button>
+        <button class="btn-copy" onclick="copyPrompt(30)"><i class="bi bi-clipboard"></i> 一键复制</button>
+      </div>
+      <div class="output-area" id="output-30"></div>
+    </div>
+  </div>
+
+  <div class="template-card" data-category="Nano Banana">
+    <div class="template-header" onclick="toggleTemplate(31)">
+      <h6>Nano Banana 2：商务会议 — 提案用图</h6>
+      <span class="tool-badge">Nano Banana</span>
+    </div>
+    <div class="template-body" id="body-31">
+      <label>👤 角色设定</label>
+      <textarea id="role-31" rows="3">你是一位拥有超过 40 年商务视觉设计经验的提案制作专家，擅长用 Nano Banana 快速生成用于客户提案简报的专业配图，让提案看起来更有说服力和专业度。</textarea>
+      <label>📋 情境描述</label>
+      <textarea id="ctx-31" rows="4">我下周要给一位制造业客户做产品提案，简报中需要一张「团队协作解决问题」的配图。我不想用网上免费图库的老套照片，想用 AI 生成一张独特的、符合亚洲商务场景的图片。</textarea>
+      <label>🎯 期望产出</label>
+      <textarea id="exp-31" rows="4">请用 Nano Banana 四关键字结构写出生成指令：主体 — 4-5 位亚洲商务人士围着会议桌讨论，桌上有笔记本电脑和白板上的流程图；颜色 — 专业蓝灰色调，白色衬衫、深蓝西装外套；场景 — 现代化的玻璃隔间会议室，窗外有城市天际线；风格 — 企业年报摄影风格，专业、自然、有互动感。请直接给我可以贴到 Nano Banana 的完整指令。</textarea>
+      <div>
+        <button class="btn-generate" onclick="generatePrompt(31)"><i class="bi bi-magic"></i> 产生提示词</button>
+        <button class="btn-copy" onclick="copyPrompt(31)"><i class="bi bi-clipboard"></i> 一键复制</button>
+      </div>
+      <div class="output-area" id="output-31"></div>
+    </div>
+  </div>
+
+  <div class="template-card" data-category="Nano Banana">
+    <div class="template-header" onclick="toggleTemplate(32)">
+      <h6>Nano Banana 3：节日祝贺 — 社群视觉</h6>
+      <span class="tool-badge">Nano Banana</span>
+    </div>
+    <div class="template-body" id="body-32">
+      <label>👤 角色设定</label>
+      <textarea id="role-32" rows="3">你是一位拥有超过 40 年节日行销经验的视觉创意总监，擅长用 Nano Banana 为品牌快速生成应景的节日祝贺图，在社群平台上抢占节日流量和好感度。</textarea>
+      <label>📋 情境描述</label>
+      <textarea id="ctx-32" rows="4">农历新年快到了，我需要为公司的 Facebook 和 WhatsApp 群制作一张新年祝贺图。公司是做企业培训的，品牌色是蓝色和白色。我想要一张既有年味、又有科技感的祝贺图。</textarea>
+      <label>🎯 期望产出</label>
+      <textarea id="exp-32" rows="4">请用 Nano Banana 四关键字结构写出生成指令：主体 — 一条金色的中国龙盘旋在数位化的城市天际线上空，龙身上有发光的科技纹路；颜色 — 红色+金色为主（年味），搭配电光蓝的科技元素；场景 — 夜空背景，有烟花绽放和灯笼，底部有现代城市轮廓；风格 — 中国传统美学与未来科技融合，华丽大气。请直接给我可以贴到 Nano Banana 的完整指令。</textarea>
+      <div>
+        <button class="btn-generate" onclick="generatePrompt(32)"><i class="bi bi-magic"></i> 产生提示词</button>
+        <button class="btn-copy" onclick="copyPrompt(32)"><i class="bi bi-clipboard"></i> 一键复制</button>
+      </div>
+      <div class="output-area" id="output-32"></div>
+    </div>
+  </div>
+
+  <div class="template-card" data-category="Nano Banana">
+    <div class="template-header" onclick="toggleTemplate(33)">
+      <h6>Nano Banana 4：促销活动 — 主视觉</h6>
+      <span class="tool-badge">Nano Banana</span>
+    </div>
+    <div class="template-body" id="body-33">
+      <label>👤 角色设定</label>
+      <textarea id="role-33" rows="3">你是一位拥有超过 40 年零售行销视觉经验的促销活动创意总监，擅长用 Nano Banana 快速生成能抓住眼球、制造紧迫感的促销活动主视觉。你了解什么样的视觉元素能提升点击率和到店率。</textarea>
+      <label>📋 情境描述</label>
+      <textarea id="ctx-33" rows="4">我的服饰店 10 周年庆，全店 5 折起，活动只有 3 天。需要一张用于 Facebook 广告和店门口海报的活动主视觉。品牌风格是年轻时尚，目标客群是 20-35 岁女性。</textarea>
+      <label>🎯 期望产出</label>
+      <textarea id="exp-33" rows="4">请用 Nano Banana 四关键字结构写出生成指令：主体 — 大大的「50% OFF」文字效果，搭配购物袋和飘散的彩色纸屑；颜色 — 品牌粉色+金色为主，白色大字形成视觉焦点；场景 — 抽象的购物天堂概念，有闪亮的光效和飘浮的丝带；风格 — 时尚零售促销海报风格，活泼动感，有节庆气氛。请直接给我可以贴到 Nano Banana 的完整指令。</textarea>
+      <div>
+        <button class="btn-generate" onclick="generatePrompt(33)"><i class="bi bi-magic"></i> 产生提示词</button>
+        <button class="btn-copy" onclick="copyPrompt(33)"><i class="bi bi-clipboard"></i> 一键复制</button>
+      </div>
+      <div class="output-area" id="output-33"></div>
+    </div>
+  </div>
+
+  <div class="template-card" data-category="Nano Banana">
+    <div class="template-header" onclick="toggleTemplate(34)">
+      <h6>Nano Banana 5：公司形象 — 品牌宣传图</h6>
+      <span class="tool-badge">Nano Banana</span>
+    </div>
+    <div class="template-body" id="body-34">
+      <label>👤 角色设定</label>
+      <textarea id="role-34" rows="3">你是一位拥有超过 40 年企业品牌视觉经验的创意总监，擅长用 Nano Banana 为中小企业快速生成有质感的品牌宣传图，让小公司也能拥有大企业的视觉形象。</textarea>
+      <label>📋 情境描述</label>
+      <textarea id="ctx-34" rows="4">我经营一家 IT 解决方案公司，有 30 名员工，需要一张用于公司官网首页和 LinkedIn 背景的品牌形象图。公司定位是「中小企业的数位转型伙伴」，品牌色是深蓝+白色。</textarea>
+      <label>🎯 期望产出</label>
+      <textarea id="exp-34" rows="4">请用 Nano Banana 四关键字结构写出生成指令：主体 — 抽象的数位网络连接图形，有发光的节点和流动的数据线条，中间有一个盾牌形状代表安全可靠；颜色 — 深蓝色(#0A1628)底色，白色和电光蓝(#00D4FF)的光线和节点；场景 — 深色太空感背景，有微妙的星云纹理；风格 — 科技公司品牌视觉，简约大气有未来感。请直接给我可以贴到 Nano Banana 的完整指令。</textarea>
+      <div>
+        <button class="btn-generate" onclick="generatePrompt(34)"><i class="bi bi-magic"></i> 产生提示词</button>
+        <button class="btn-copy" onclick="copyPrompt(34)"><i class="bi bi-clipboard"></i> 一键复制</button>
+      </div>
+      <div class="output-area" id="output-34"></div>
+    </div>
+  </div>
+
+  <div class="template-card" data-category="Nano Banana">
+    <div class="template-header" onclick="toggleTemplate(35)">
+      <h6>Nano Banana 6：展场布置 — 活动示意图</h6>
+      <span class="tool-badge">Nano Banana</span>
+    </div>
+    <div class="template-body" id="body-35">
+      <label>👤 角色设定</label>
+      <textarea id="role-35" rows="3">你是一位拥有超过 40 年展览设计经验的展场视觉顾问，擅长用 Nano Banana 快速生成展位设计概念图，帮助客户在参展前预览展位效果，加速设计沟通和决策过程。</textarea>
+      <label>📋 情境描述</label>
+      <textarea id="ctx-35" rows="4">我的公司即将参加吉隆坡工业展，展位大小是 3m x 3m 标准摊位。需要一张展位概念图给设计公司参考，展示我想要的展位风格和布局。产品是工业自动包装设备，品牌色是银+蓝。</textarea>
+      <label>🎯 期望产出</label>
+      <textarea id="exp-35" rows="4">请用 Nano Banana 四关键字结构写出生成指令：主体 — 一个 3x3 米的展览摊位，有背板看板、产品展示台、洽谈区域和一台实体机器模型；颜色 — 银灰色金属质感为主体，品牌蓝色灯光照明；场景 — 展览会场内，有地毯、射灯和其他摊位的远景；风格 — 展览设计效果图，3D 渲染质感，专业整洁。请直接给我可以贴到 Nano Banana 的完整指令。</textarea>
+      <div>
+        <button class="btn-generate" onclick="generatePrompt(35)"><i class="bi bi-magic"></i> 产生提示词</button>
+        <button class="btn-copy" onclick="copyPrompt(35)"><i class="bi bi-clipboard"></i> 一键复制</button>
+      </div>
+      <div class="output-area" id="output-35"></div>
+    </div>
+  </div>
+
+  <div class="template-card" data-category="Nano Banana">
+    <div class="template-header" onclick="toggleTemplate(36)">
+      <h6>Nano Banana 7：课程封面 — 教学设计图</h6>
+      <span class="tool-badge">Nano Banana</span>
+    </div>
+    <div class="template-body" id="body-36">
+      <label>👤 角色设定</label>
+      <textarea id="role-36" rows="3">你是一位拥有超过 40 年教育内容设计经验的视觉策略师，擅长用 Nano Banana 快速生成吸引学员点击报名的课程封面图。你了解什么样的视觉元素能传达「这个课程值得投资时间和金钱」。</textarea>
+      <label>📋 情境描述</label>
+      <textarea id="ctx-36" rows="4">我的英语培训中心推出新的「商务英语精修班」，需要一张用于 Facebook 广告和课程海报的封面图。课程售价 RM2,400/12 周，目标是想升职加薪的上班族。要传达「投资自己 = 投资未来」的感觉。</textarea>
+      <label>🎯 期望产出</label>
+      <textarea id="exp-36" rows="4">请用 Nano Banana 四关键字结构写出生成指令：主体 — 一位自信的亚洲专业人士站在上升的阶梯上，阶梯上有英文关键词（Presentation、Negotiation、Leadership）；颜色 — 深蓝+金色为主，传达专业和价值感；场景 — 抽象的成长概念背景，有向上的箭头和光芒；风格 — 课程宣传海报风格，激励感强，干净有力。请直接给我可以贴到 Nano Banana 的完整指令。</textarea>
+      <div>
+        <button class="btn-generate" onclick="generatePrompt(36)"><i class="bi bi-magic"></i> 产生提示词</button>
+        <button class="btn-copy" onclick="copyPrompt(36)"><i class="bi bi-clipboard"></i> 一键复制</button>
+      </div>
+      <div class="output-area" id="output-36"></div>
+    </div>
+  </div>
+
+  <div class="template-card" data-category="Nano Banana">
+    <div class="template-header" onclick="toggleTemplate(37)">
+      <h6>Nano Banana 8：个人品牌 — 形象照</h6>
+      <span class="tool-badge">Nano Banana</span>
+    </div>
+    <div class="template-body" id="body-37">
+      <label>👤 角色设定</label>
+      <textarea id="role-37" rows="3">你是一位拥有超过 40 年个人品牌打造经验的形象顾问，擅长用 Nano Banana 帮助中小企业主和自由工作者快速生成专业的个人品牌形象照，用于社群头像、名片和网站介绍。</textarea>
+      <label>📋 情境描述</label>
+      <textarea id="ctx-37" rows="4">我是一位独立的财务顾问，需要一张用于 LinkedIn 个人页面和名片的专业形象概念图。我想展现「专业可靠但平易近人」的形象，不想用传统的证件照风格。品牌色是深蓝+金色。</textarea>
+      <label>🎯 期望产出</label>
+      <textarea id="exp-37" rows="4">请用 Nano Banana 四关键字结构写出生成指令：主体 — 一位 40 岁亚洲男性穿着深蓝色西装外套（无领带），微笑看向镜头，双手自然交叉；颜色 — 深蓝西装+浅灰衬衫，背景是柔和的暖灰色渐层；场景 — 简洁的专业摄影棚，有柔和的侧面打光；风格 — LinkedIn 专业头像风格，自信亲和，不要太正式。请直接给我可以贴到 Nano Banana 的完整指令。</textarea>
+      <div>
+        <button class="btn-generate" onclick="generatePrompt(37)"><i class="bi bi-magic"></i> 产生提示词</button>
+        <button class="btn-copy" onclick="copyPrompt(37)"><i class="bi bi-clipboard"></i> 一键复制</button>
+      </div>
+      <div class="output-area" id="output-37"></div>
+    </div>
+  </div>
+
+  <div class="template-card" data-category="Nano Banana">
+    <div class="template-header" onclick="toggleTemplate(38)">
+      <h6>Nano Banana 9：演讲宣传 — 活动海报图</h6>
+      <span class="tool-badge">Nano Banana</span>
+    </div>
+    <div class="template-body" id="body-38">
+      <label>👤 角色设定</label>
+      <textarea id="role-38" rows="3">你是一位拥有超过 40 年活动行销经验的海报设计策略师，擅长用 Nano Banana 快速生成让人想点击报名的演讲活动宣传图。你了解什么样的视觉元素能提升活动报名率。</textarea>
+      <label>📋 情境描述</label>
+      <textarea id="ctx-38" rows="4">我受邀在 JCI 新山做一场 AI 实战工作坊的演讲，需要一张用于 Facebook 活动页面和 WhatsApp 群发的宣传图。活动主题是「AI 赋能销售：找到更多客户」，日期 2026 年 4 月 11 日，地点新山。</textarea>
+      <label>🎯 期望产出</label>
+      <textarea id="exp-38" rows="4">请用 Nano Banana 四关键字结构写出生成指令：主体 — 一个发光的大脑形状由数位电路线条构成，从中延伸出代表「销售」「客户」「增长」的图标；颜色 — 深蓝底色搭配电光蓝和橘色的光效（品牌色）；场景 — 科技感的抽象背景，有数据流动和光粒子效果；风格 — 科技演讲活动海报风格，现代感强，留出底部 1/3 放文字信息。请直接给我可以贴到 Nano Banana 的完整指令。</textarea>
+      <div>
+        <button class="btn-generate" onclick="generatePrompt(38)"><i class="bi bi-magic"></i> 产生提示词</button>
+        <button class="btn-copy" onclick="copyPrompt(38)"><i class="bi bi-clipboard"></i> 一键复制</button>
+      </div>
+      <div class="output-area" id="output-38"></div>
+    </div>
+  </div>
+
+  <div class="template-card" data-category="Nano Banana">
+    <div class="template-header" onclick="toggleTemplate(39)">
+      <h6>Nano Banana 10：电商产品 — 展示场景图</h6>
+      <span class="tool-badge">Nano Banana</span>
+    </div>
+    <div class="template-body" id="body-39">
+      <label>👤 角色设定</label>
+      <textarea id="role-39" rows="3">你是一位拥有超过 40 年电商视觉行销经验的产品展示专家，擅长用 Nano Banana 生成比传统产品摄影更有氛围感的电商展示图，提升消费者的购买欲望和品牌好感度。</textarea>
+      <label>📋 情境描述</label>
+      <textarea id="ctx-39" rows="4">我要为砂拉越野生有机蜂蜜（500ml，RM89）生成一张 Shopee 详情页用的场景展示图。要展现产品的「天然纯净」卖点，让消费者感受到产品的高品质和产地的纯净环境。</textarea>
+      <label>🎯 期望产出</label>
+      <textarea id="exp-39" rows="4">请用 Nano Banana 四关键字结构写出生成指令：主体 — 一瓶琥珀色蜂蜜放在原木平台上，瓶口微微倾斜流出金色蜂蜜，旁边有蜂巢片和野花；颜色 — 金色琥珀色蜂蜜+深绿色叶子+原木色平台，暖色调为主；场景 — 户外自然场景，背景是模糊的热带雨林和阳光穿透树叶的光斑；风格 — 天然食品广告摄影风格，纯净自然有质感。请直接给我可以贴到 Nano Banana 的完整指令。</textarea>
+      <div>
+        <button class="btn-generate" onclick="generatePrompt(39)"><i class="bi bi-magic"></i> 产生提示词</button>
+        <button class="btn-copy" onclick="copyPrompt(39)"><i class="bi bi-clipboard"></i> 一键复制</button>
+      </div>
+      <div class="output-area" id="output-39"></div>
+    </div>
+  </div>
+
+  <div class="template-card" data-category="Manus 简报">
+    <div class="template-header" onclick="toggleTemplate(40)">
+      <h6>Manus 简报 1：公司介绍</h6>
+      <span class="tool-badge">Manus</span>
+    </div>
+    <div class="template-body" id="body-40">
+      <label>👤 角色设定</label>
+      <textarea id="role-40" rows="3">你是一位拥有超过 40 年商业简报设计经验的策略顾问。你擅长用 Manus 从零自动生成结构完整、视觉专业的简报。核心理念：好简报要「让观众在 3 秒内知道这页在说什么」。</textarea>
+      <label>📋 情境描述</label>
+      <textarea id="ctx-40" rows="4">我经营一家 30 人的 IT 解决方案公司，下周要跟一位制造业客户第一次见面。需要一份简洁有力的公司介绍简报，5-7 页。</textarea>
+      <label>🎯 期望产出</label>
+      <textarea id="exp-40" rows="4">请直接把以下指令贴到 Manus（manus.im）：帮我用 Manus 制作一份公司介绍简报：(1) 封面：公司名称+一句话定位 (2) 我们是谁：成立年份、团队规模、核心能力 (3) 服务范围：3 大核心服务用图标呈现 (4) 成功案例：3 个客户故事各 50 字 (5) 为什么选我们：3 个差异化优势 (6) 下一步：联系方式和免费咨询 CTA。风格要专业但不冰冷。</textarea>
+      <div>
+        <button class="btn-generate" onclick="generatePrompt(40)"><i class="bi bi-magic"></i> 产生提示词</button>
+        <button class="btn-copy" onclick="copyPrompt(40)"><i class="bi bi-clipboard"></i> 一键复制</button>
+      </div>
+      <div class="output-area" id="output-40"></div>
+    </div>
+  </div>
+
+  <div class="template-card" data-category="Manus 简报">
+    <div class="template-header" onclick="toggleTemplate(41)">
+      <h6>Manus 简报 2：产品发表会</h6>
+      <span class="tool-badge">Manus</span>
+    </div>
+    <div class="template-body" id="body-41">
+      <label>👤 角色设定</label>
+      <textarea id="role-41" rows="3">你是一位拥有超过 40 年商业简报设计经验的策略顾问。你擅长用 Manus 从零自动生成结构完整、视觉专业的简报。核心理念：好简报要「让观众在 3 秒内知道这页在说什么」。</textarea>
+      <label>📋 情境描述</label>
+      <textarea id="ctx-41" rows="4">我的公司即将推出一款新的自动包装系统，需要一份用于产品发表会的简报，面向 50 位制造业决策者。产品核心卖点：产能提升 300%、人力减少 60%。</textarea>
+      <label>🎯 期望产出</label>
+      <textarea id="exp-41" rows="4">请直接把以下指令贴到 Manus（manus.im）：帮我用 Manus 制作产品发表会简报：(1) 开场：制造业面临的人力成本挑战 (2) 市场趋势：自动化是必然趋势的 3 个数据 (3) 产品介绍：核心功能和技术亮点 (4) 效益分析：ROI 计算（投资回收期、年节省成本）(5) 客户见证：2 个成功案例 (6) 产品 Demo 流程说明 (7) 报价方案和限时优惠。</textarea>
+      <div>
+        <button class="btn-generate" onclick="generatePrompt(41)"><i class="bi bi-magic"></i> 产生提示词</button>
+        <button class="btn-copy" onclick="copyPrompt(41)"><i class="bi bi-clipboard"></i> 一键复制</button>
+      </div>
+      <div class="output-area" id="output-41"></div>
+    </div>
+  </div>
+
+  <div class="template-card" data-category="Manus 简报">
+    <div class="template-header" onclick="toggleTemplate(42)">
+      <h6>Manus 简报 3：投资人提案</h6>
+      <span class="tool-badge">Manus</span>
+    </div>
+    <div class="template-body" id="body-42">
+      <label>👤 角色设定</label>
+      <textarea id="role-42" rows="3">你是一位拥有超过 40 年商业简报设计经验的策略顾问。你擅长用 Manus 从零自动生成结构完整、视觉专业的简报。核心理念：好简报要「让观众在 3 秒内知道这页在说什么」。</textarea>
+      <label>📋 情境描述</label>
+      <textarea id="ctx-42" rows="4">我是一家 SaaS 新创公司的创办人，正在进行 Pre-A 轮融资，目标融资 RM 200 万。产品是中小企业 CRM 系统，目前有 50 个付费客户，MRR RM 30,000。</textarea>
+      <label>🎯 期望产出</label>
+      <textarea id="exp-42" rows="4">请直接把以下指令贴到 Manus（manus.im）：帮我用 Manus 制作投资人提案：(1) 问题：中小企业客户管理的痛点 (2) 解方：我们的产品如何解决 (3) 市场规模：TAM/SAM/SOM 分析 (4) 商业模式：收费方式和单位经济 (5) 牵引力：目前的关键指标 (6) 竞争分析：我们 vs 竞品的差异 (7) 团队介绍 (8) 融资计划和资金用途 (9) 财务预测 (10) 下一步行动。</textarea>
+      <div>
+        <button class="btn-generate" onclick="generatePrompt(42)"><i class="bi bi-magic"></i> 产生提示词</button>
+        <button class="btn-copy" onclick="copyPrompt(42)"><i class="bi bi-clipboard"></i> 一键复制</button>
+      </div>
+      <div class="output-area" id="output-42"></div>
+    </div>
+  </div>
+
+  <div class="template-card" data-category="Manus 简报">
+    <div class="template-header" onclick="toggleTemplate(43)">
+      <h6>Manus 简报 4：季度业绩报告</h6>
+      <span class="tool-badge">Manus</span>
+    </div>
+    <div class="template-body" id="body-43">
+      <label>👤 角色设定</label>
+      <textarea id="role-43" rows="3">你是一位拥有超过 40 年商业简报设计经验的策略顾问。你擅长用 Manus 从零自动生成结构完整、视觉专业的简报。核心理念：好简报要「让观众在 3 秒内知道这页在说什么」。</textarea>
+      <label>📋 情境描述</label>
+      <textarea id="ctx-43" rows="4">我是一家零售公司的业务总监，需要向 CEO 汇报 Q1 业绩。Q1 营收 RM 250 万（较去年同期 +15%），新客户 28 家，客户流失率从 8% 降到 5%。</textarea>
+      <label>🎯 期望产出</label>
+      <textarea id="exp-43" rows="4">请直接把以下指令贴到 Manus（manus.im）：帮我用 Manus 制作 Q1 业绩报告：(1) 摘要：3 个关键数字的仪表板风格呈现 (2) 营收分析：按产品线和区域拆分 (3) 新客户获取：来源渠道和获客成本 (4) 客户留存：流失率改善原因分析 (5) 团队绩效：Top 3 业务员表现 (6) 挑战与风险：2 个需要关注的问题 (7) Q2 目标和行动计划。</textarea>
+      <div>
+        <button class="btn-generate" onclick="generatePrompt(43)"><i class="bi bi-magic"></i> 产生提示词</button>
+        <button class="btn-copy" onclick="copyPrompt(43)"><i class="bi bi-clipboard"></i> 一键复制</button>
+      </div>
+      <div class="output-area" id="output-43"></div>
+    </div>
+  </div>
+
+  <div class="template-card" data-category="Manus 简报">
+    <div class="template-header" onclick="toggleTemplate(44)">
+      <h6>Manus 简报 5：市场分析报告</h6>
+      <span class="tool-badge">Manus</span>
+    </div>
+    <div class="template-body" id="body-44">
+      <label>👤 角色设定</label>
+      <textarea id="role-44" rows="3">你是一位拥有超过 40 年商业简报设计经验的策略顾问。你擅长用 Manus 从零自动生成结构完整、视觉专业的简报。核心理念：好简报要「让观众在 3 秒内知道这页在说什么」。</textarea>
+      <label>📋 情境描述</label>
+      <textarea id="ctx-44" rows="4">我的培训公司想进入「连锁餐饮」市场，需要一份市场分析报告给内部团队看。目前我们没有餐饮行业客户，需要了解市场机会和切入策略。</textarea>
+      <label>🎯 期望产出</label>
+      <textarea id="exp-44" rows="4">请直接把以下指令贴到 Manus（manus.im）：帮我用 Manus 制作市场分析报告：(1) 马来西亚连锁餐饮市场规模和增长趋势 (2) 目标客户画像：谁是我们的理想客户 (3) 痛点分析：餐饮业最需要什么培训 (4) 竞争格局：目前有谁在做餐饮业培训 (5) 我们的差异化定位 (6) 进入策略：从哪里开始、先做什么 (7) 预算和时间表。</textarea>
+      <div>
+        <button class="btn-generate" onclick="generatePrompt(44)"><i class="bi bi-magic"></i> 产生提示词</button>
+        <button class="btn-copy" onclick="copyPrompt(44)"><i class="bi bi-clipboard"></i> 一键复制</button>
+      </div>
+      <div class="output-area" id="output-44"></div>
+    </div>
+  </div>
+
+  <div class="template-card" data-category="Manus 简报">
+    <div class="template-header" onclick="toggleTemplate(45)">
+      <h6>Manus 简报 6：竞品比较</h6>
+      <span class="tool-badge">Manus</span>
+    </div>
+    <div class="template-body" id="body-45">
+      <label>👤 角色设定</label>
+      <textarea id="role-45" rows="3">你是一位拥有超过 40 年商业简报设计经验的策略顾问。你擅长用 Manus 从零自动生成结构完整、视觉专业的简报。核心理念：好简报要「让观众在 3 秒内知道这页在说什么」。</textarea>
+      <label>📋 情境描述</label>
+      <textarea id="ctx-45" rows="4">客户在比较我们和竞争对手的 ERP 系统。我需要一份竞品比较简报，客观呈现差异但突出我们的优势。竞品价格低 15% 但缺乏本地支持。</textarea>
+      <label>🎯 期望产出</label>
+      <textarea id="exp-45" rows="4">请直接把以下指令贴到 Manus（manus.im）：帮我用 Manus 制作竞品比较简报：(1) 比较维度设定：功能、价格、支持、客制化、整合能力 (2) 功能对比表 (3) 总拥有成本分析（3 年 TCO，含隐藏成本）(4) 客户服务对比 (5) 客户案例对比 (6) 风险评估：选择低价方案的潜在风险 (7) 建议：为什么多投资 15% 是更明智的选择。</textarea>
+      <div>
+        <button class="btn-generate" onclick="generatePrompt(45)"><i class="bi bi-magic"></i> 产生提示词</button>
+        <button class="btn-copy" onclick="copyPrompt(45)"><i class="bi bi-clipboard"></i> 一键复制</button>
+      </div>
+      <div class="output-area" id="output-45"></div>
+    </div>
+  </div>
+
+  <div class="template-card" data-category="Manus 简报">
+    <div class="template-header" onclick="toggleTemplate(46)">
+      <h6>Manus 简报 7：新员工入职培训</h6>
+      <span class="tool-badge">Manus</span>
+    </div>
+    <div class="template-body" id="body-46">
+      <label>👤 角色设定</label>
+      <textarea id="role-46" rows="3">你是一位拥有超过 40 年商业简报设计经验的策略顾问。你擅长用 Manus 从零自动生成结构完整、视觉专业的简报。核心理念：好简报要「让观众在 3 秒内知道这页在说什么」。</textarea>
+      <label>📋 情境描述</label>
+      <textarea id="ctx-46" rows="4">我们公司每月有 3-5 位新员工入职，需要一份标准化的入职培训简报，介绍公司文化、工作流程和常用工具。目前这些内容分散在不同文件中。</textarea>
+      <label>🎯 期望产出</label>
+      <textarea id="exp-46" rows="4">请直接把以下指令贴到 Manus（manus.im）：帮我用 Manus 制作新员工入职培训简报：(1) 欢迎页：公司使命和愿景 (2) 公司简史：里程碑时间轴 (3) 组织架构：各部门和关键联系人 (4) 企业文化：5 个核心价值观 (5) 日常流程：考勤、请假、报销 (6) 常用工具：内部系统操作指南 (7) 试用期须知 (8) Q&A 和导师制度介绍。</textarea>
+      <div>
+        <button class="btn-generate" onclick="generatePrompt(46)"><i class="bi bi-magic"></i> 产生提示词</button>
+        <button class="btn-copy" onclick="copyPrompt(46)"><i class="bi bi-clipboard"></i> 一键复制</button>
+      </div>
+      <div class="output-area" id="output-46"></div>
+    </div>
+  </div>
+
+  <div class="template-card" data-category="Manus 简报">
+    <div class="template-header" onclick="toggleTemplate(47)">
+      <h6>Manus 简报 8：客户案例分享</h6>
+      <span class="tool-badge">Manus</span>
+    </div>
+    <div class="template-body" id="body-47">
+      <label>👤 角色设定</label>
+      <textarea id="role-47" rows="3">你是一位拥有超过 40 年商业简报设计经验的策略顾问。你擅长用 Manus 从零自动生成结构完整、视觉专业的简报。核心理念：好简报要「让观众在 3 秒内知道这页在说什么」。</textarea>
+      <label>📋 情境描述</label>
+      <textarea id="ctx-47" rows="4">我们帮一家物流公司导入车队管理系统后，他们的油耗降低 25%、送货准时率从 78% 提升到 96%。需要把这个成功故事包装成简报给其他潜在客户看。</textarea>
+      <label>🎯 期望产出</label>
+      <textarea id="exp-47" rows="4">请直接把以下指令贴到 Manus（manus.im）：帮我用 Manus 制作客户案例分享简报：(1) 客户背景：公司规模和行业 (2) 挑战：导入前面临的 3 大问题 (3) 解决方案：我们提供了什么 (4) 导入过程：时间表和关键步骤 (5) 成果：用 before/after 数据对比呈现 (6) 客户评价：一段推荐语 (7) 关键启示：其他公司可以学到什么。</textarea>
+      <div>
+        <button class="btn-generate" onclick="generatePrompt(47)"><i class="bi bi-magic"></i> 产生提示词</button>
+        <button class="btn-copy" onclick="copyPrompt(47)"><i class="bi bi-clipboard"></i> 一键复制</button>
+      </div>
+      <div class="output-area" id="output-47"></div>
+    </div>
+  </div>
+
+  <div class="template-card" data-category="Manus 简报">
+    <div class="template-header" onclick="toggleTemplate(48)">
+      <h6>Manus 简报 9：行销企划书</h6>
+      <span class="tool-badge">Manus</span>
+    </div>
+    <div class="template-body" id="body-48">
+      <label>👤 角色设定</label>
+      <textarea id="role-48" rows="3">你是一位拥有超过 40 年商业简报设计经验的策略顾问。你擅长用 Manus 从零自动生成结构完整、视觉专业的简报。核心理念：好简报要「让观众在 3 秒内知道这页在说什么」。</textarea>
+      <label>📋 情境描述</label>
+      <textarea id="ctx-48" rows="4">我的电商品牌要做 618 年中大促，需要一份行销企划书给团队执行。预算 RM 20,000，目标是当月营收翻倍。产品是健康保健品，主要在 Shopee 和 Lazada 销售。</textarea>
+      <label>🎯 期望产出</label>
+      <textarea id="exp-48" rows="4">请直接把以下指令贴到 Manus（manus.im）：帮我用 Manus 制作 618 行销企划书：(1) 活动目标和 KPI (2) 目标客群分析 (3) 活动主题和创意概念 (4) 渠道策略：Shopee/Lazada 平台活动+社群推广+KOL 合作 (5) 内容日历：活动前中后的发文规划 (6) 预算分配表 (7) 团队分工和时间表 (8) 预期效果和衡量方式。</textarea>
+      <div>
+        <button class="btn-generate" onclick="generatePrompt(48)"><i class="bi bi-magic"></i> 产生提示词</button>
+        <button class="btn-copy" onclick="copyPrompt(48)"><i class="bi bi-clipboard"></i> 一键复制</button>
+      </div>
+      <div class="output-area" id="output-48"></div>
+    </div>
+  </div>
+
+  <div class="template-card" data-category="Manus 简报">
+    <div class="template-header" onclick="toggleTemplate(49)">
+      <h6>Manus 简报 10：年度策略规划</h6>
+      <span class="tool-badge">Manus</span>
+    </div>
+    <div class="template-body" id="body-49">
+      <label>👤 角色设定</label>
+      <textarea id="role-49" rows="3">你是一位拥有超过 40 年商业简报设计经验的策略顾问。你擅长用 Manus 从零自动生成结构完整、视觉专业的简报。核心理念：好简报要「让观众在 3 秒内知道这页在说什么」。</textarea>
+      <label>📋 情境描述</label>
+      <textarea id="ctx-49" rows="4">我是公司 CEO，需要一份明年的策略规划简报，在年终会议上跟全公司 50 位员工分享。今年营收 RM 800 万，明年目标 RM 1,200 万（+50%）。</textarea>
+      <label>🎯 期望产出</label>
+      <textarea id="exp-49" rows="4">请直接把以下指令贴到 Manus（manus.im）：帮我用 Manus 制作年度策略规划简报：(1) 今年回顾：关键成就和数据 (2) 市场展望：行业趋势和机会 (3) 明年愿景：一句话描述 (4) 3 大策略重点：各附 2-3 个关键行动 (5) 组织发展：新增岗位和团队建设 (6) 财务目标：营收、利润、现金流 (7) 季度里程碑 (8) 给全体同仁的期许。</textarea>
+      <div>
+        <button class="btn-generate" onclick="generatePrompt(49)"><i class="bi bi-magic"></i> 产生提示词</button>
+        <button class="btn-copy" onclick="copyPrompt(49)"><i class="bi bi-clipboard"></i> 一键复制</button>
+      </div>
+      <div class="output-area" id="output-49"></div>
+    </div>
+  </div>
+
+  <div class="template-card" data-category="Gemini Canvas">
+    <div class="template-header" onclick="toggleTemplate(50)">
+      <h6>Gemini Canvas 1：5 页快速提案</h6>
+      <span class="tool-badge">Gemini Canvas</span>
+    </div>
+    <div class="template-body" id="body-50">
+      <label>👤 角色设定</label>
+      <textarea id="role-50" rows="3">你是一位拥有超过 40 年简报制作经验的视觉沟通专家。你擅长用 Gemini Canvas 边对话边调整，快速产出结构清晰的简报。核心原则：每页只讲一个重点，3 秒内让观众看懂。</textarea>
+      <label>📋 情境描述</label>
+      <textarea id="ctx-50" rows="4">我有一个潜在客户明天要见面，需要在 30 分钟内做出一份 5 页的快速提案。客户是一家 50 人的餐饮连锁，我要推荐我们的 POS 系统方案。</textarea>
+      <label>🎯 期望产出</label>
+      <textarea id="exp-50" rows="4">请直接把以下指令贴到 Gemini，然后点击 Canvas 模式：请在 Gemini Canvas 中帮我制作 5 页快速提案：P1 封面+一句话价值主张 / P2 客户的 3 大痛点 / P3 我们的解决方案 / P4 ROI 预估 / P5 下一步行动+联系方式。每页 3-5 个要点，简洁有力。</textarea>
+      <div>
+        <button class="btn-generate" onclick="generatePrompt(50)"><i class="bi bi-magic"></i> 产生提示词</button>
+        <button class="btn-copy" onclick="copyPrompt(50)"><i class="bi bi-clipboard"></i> 一键复制</button>
+      </div>
+      <div class="output-area" id="output-50"></div>
+    </div>
+  </div>
+
+  <div class="template-card" data-category="Gemini Canvas">
+    <div class="template-header" onclick="toggleTemplate(51)">
+      <h6>Gemini Canvas 2：会议摘要</h6>
+      <span class="tool-badge">Gemini Canvas</span>
+    </div>
+    <div class="template-body" id="body-51">
+      <label>👤 角色设定</label>
+      <textarea id="role-51" rows="3">你是一位拥有超过 40 年简报制作经验的视觉沟通专家。你擅长用 Gemini Canvas 边对话边调整，快速产出结构清晰的简报。核心原则：每页只讲一个重点，3 秒内让观众看懂。</textarea>
+      <label>📋 情境描述</label>
+      <textarea id="ctx-51" rows="4">刚结束一场跟客户的需求访谈会议，讨论了产品需求、时程、预算。需要快速整理成一份简报发给团队和客户确认。</textarea>
+      <label>🎯 期望产出</label>
+      <textarea id="exp-51" rows="4">请直接把以下指令贴到 Gemini，然后点击 Canvas 模式：请在 Gemini Canvas 中整理会议摘要简报：(1) 会议基本信息 (2) 讨论事项摘要（5 个要点）(3) 达成的共识 (4) 待确认事项 (5) 下一步行动和负责人+截止日期。</textarea>
+      <div>
+        <button class="btn-generate" onclick="generatePrompt(51)"><i class="bi bi-magic"></i> 产生提示词</button>
+        <button class="btn-copy" onclick="copyPrompt(51)"><i class="bi bi-clipboard"></i> 一键复制</button>
+      </div>
+      <div class="output-area" id="output-51"></div>
+    </div>
+  </div>
+
+  <div class="template-card" data-category="Gemini Canvas">
+    <div class="template-header" onclick="toggleTemplate(52)">
+      <h6>Gemini Canvas 3：产品比较表</h6>
+      <span class="tool-badge">Gemini Canvas</span>
+    </div>
+    <div class="template-body" id="body-52">
+      <label>👤 角色设定</label>
+      <textarea id="role-52" rows="3">你是一位拥有超过 40 年简报制作经验的视觉沟通专家。你擅长用 Gemini Canvas 边对话边调整，快速产出结构清晰的简报。核心原则：每页只讲一个重点，3 秒内让观众看懂。</textarea>
+      <label>📋 情境描述</label>
+      <textarea id="ctx-52" rows="4">客户想看我们产品和竞品 A、竞品 B 的功能比较。需要一份清晰的对比简报，让客户一眼看出差异。</textarea>
+      <label>🎯 期望产出</label>
+      <textarea id="exp-52" rows="4">请直接把以下指令贴到 Gemini，然后点击 Canvas 模式：请在 Gemini Canvas 中制作产品比较简报：(1) 比较维度：功能、价格、支持、易用性、扩展性 (2) 对比表格：打勾/打叉清楚标示 (3) 总拥有成本对比 (4) 我们的独特优势（3 点）(5) 建议选择。</textarea>
+      <div>
+        <button class="btn-generate" onclick="generatePrompt(52)"><i class="bi bi-magic"></i> 产生提示词</button>
+        <button class="btn-copy" onclick="copyPrompt(52)"><i class="bi bi-clipboard"></i> 一键复制</button>
+      </div>
+      <div class="output-area" id="output-52"></div>
+    </div>
+  </div>
+
+  <div class="template-card" data-category="Gemini Canvas">
+    <div class="template-header" onclick="toggleTemplate(53)">
+      <h6>Gemini Canvas 4：培训教材</h6>
+      <span class="tool-badge">Gemini Canvas</span>
+    </div>
+    <div class="template-body" id="body-53">
+      <label>👤 角色设定</label>
+      <textarea id="role-53" rows="3">你是一位拥有超过 40 年简报制作经验的视觉沟通专家。你擅长用 Gemini Canvas 边对话边调整，快速产出结构清晰的简报。核心原则：每页只讲一个重点，3 秒内让观众看懂。</textarea>
+      <label>📋 情境描述</label>
+      <textarea id="ctx-53" rows="4">我要给业务团队做一场 1 小时的内部培训，主题是「如何用 AI 做客户研究」。需要一份教材简报，含操作步骤截图说明。</textarea>
+      <label>🎯 期望产出</label>
+      <textarea id="exp-53" rows="4">请直接把以下指令贴到 Gemini，然后点击 Canvas 模式：请在 Gemini Canvas 中制作培训教材：(1) 为什么要用 AI 做客户研究 (2) 工具介绍：Perplexity + NotebookLM (3) 步骤一：设定研究目标 (4) 步骤二：用 Perplexity 搜索 (5) 步骤三：整理成客户摘要 (6) 练习题 (7) 重点回顾。</textarea>
+      <div>
+        <button class="btn-generate" onclick="generatePrompt(53)"><i class="bi bi-magic"></i> 产生提示词</button>
+        <button class="btn-copy" onclick="copyPrompt(53)"><i class="bi bi-clipboard"></i> 一键复制</button>
+      </div>
+      <div class="output-area" id="output-53"></div>
+    </div>
+  </div>
+
+  <div class="template-card" data-category="Gemini Canvas">
+    <div class="template-header" onclick="toggleTemplate(54)">
+      <h6>Gemini Canvas 5：专案进度</h6>
+      <span class="tool-badge">Gemini Canvas</span>
+    </div>
+    <div class="template-body" id="body-54">
+      <label>👤 角色设定</label>
+      <textarea id="role-54" rows="3">你是一位拥有超过 40 年简报制作经验的视觉沟通专家。你擅长用 Gemini Canvas 边对话边调整，快速产出结构清晰的简报。核心原则：每页只讲一个重点，3 秒内让观众看懂。</textarea>
+      <label>📋 情境描述</label>
+      <textarea id="ctx-54" rows="4">我正在管理一个 6 个月的系统导入专案，需要一份进度报告给客户看。目前在第 3 个月，整体进度 on track。</textarea>
+      <label>🎯 期望产出</label>
+      <textarea id="exp-54" rows="4">请直接把以下指令贴到 Gemini，然后点击 Canvas 模式：请在 Gemini Canvas 中制作专案进度报告：(1) 专案总览 (2) 里程碑时间轴（6 个月，标示已完成/进行中/待开始）(3) 本月成果 (4) 下月计划 (5) 风险和对策 (6) 需要客户配合的事项。</textarea>
+      <div>
+        <button class="btn-generate" onclick="generatePrompt(54)"><i class="bi bi-magic"></i> 产生提示词</button>
+        <button class="btn-copy" onclick="copyPrompt(54)"><i class="bi bi-clipboard"></i> 一键复制</button>
+      </div>
+      <div class="output-area" id="output-54"></div>
+    </div>
+  </div>
+
+  <div class="template-card" data-category="Gemini Canvas">
+    <div class="template-header" onclick="toggleTemplate(55)">
+      <h6>Gemini Canvas 6：活动企划</h6>
+      <span class="tool-badge">Gemini Canvas</span>
+    </div>
+    <div class="template-body" id="body-55">
+      <label>👤 角色设定</label>
+      <textarea id="role-55" rows="3">你是一位拥有超过 40 年简报制作经验的视觉沟通专家。你擅长用 Gemini Canvas 边对话边调整，快速产出结构清晰的简报。核心原则：每页只讲一个重点，3 秒内让观众看懂。</textarea>
+      <label>📋 情境描述</label>
+      <textarea id="ctx-55" rows="4">公司要办一场 50 人的客户答谢晚宴，需要一份活动企划简报给活动公司和内部团队参考。预算 RM 15,000。</textarea>
+      <label>🎯 期望产出</label>
+      <textarea id="exp-55" rows="4">请直接把以下指令贴到 Gemini，然后点击 Canvas 模式：请在 Gemini Canvas 中制作活动企划简报：(1) 活动目标 (2) 时间地点 (3) 流程表：报到→开场→晚宴→抽奖→合影→散场 (4) 人员分工 (5) 预算分配 (6) 注意事项和备案。</textarea>
+      <div>
+        <button class="btn-generate" onclick="generatePrompt(55)"><i class="bi bi-magic"></i> 产生提示词</button>
+        <button class="btn-copy" onclick="copyPrompt(55)"><i class="bi bi-clipboard"></i> 一键复制</button>
+      </div>
+      <div class="output-area" id="output-55"></div>
+    </div>
+  </div>
+
+  <div class="template-card" data-category="Gemini Canvas">
+    <div class="template-header" onclick="toggleTemplate(56)">
+      <h6>Gemini Canvas 7：团队介绍</h6>
+      <span class="tool-badge">Gemini Canvas</span>
+    </div>
+    <div class="template-body" id="body-56">
+      <label>👤 角色设定</label>
+      <textarea id="role-56" rows="3">你是一位拥有超过 40 年简报制作经验的视觉沟通专家。你擅长用 Gemini Canvas 边对话边调整，快速产出结构清晰的简报。核心原则：每页只讲一个重点，3 秒内让观众看懂。</textarea>
+      <label>📋 情境描述</label>
+      <textarea id="ctx-56" rows="4">我们要在官网上新增一个「关于我们」页面，需要把 8 位核心团队成员的介绍整理成简报，让设计师参考排版。</textarea>
+      <label>🎯 期望产出</label>
+      <textarea id="exp-56" rows="4">请直接把以下指令贴到 Gemini，然后点击 Canvas 模式：请在 Gemini Canvas 中制作团队介绍简报：每位成员一页，包含：姓名、职称、专长领域（3 点）、一句话座右铭、工作年资。最后一页放团队合照概念和公司文化描述。</textarea>
+      <div>
+        <button class="btn-generate" onclick="generatePrompt(56)"><i class="bi bi-magic"></i> 产生提示词</button>
+        <button class="btn-copy" onclick="copyPrompt(56)"><i class="bi bi-clipboard"></i> 一键复制</button>
+      </div>
+      <div class="output-area" id="output-56"></div>
+    </div>
+  </div>
+
+  <div class="template-card" data-category="Gemini Canvas">
+    <div class="template-header" onclick="toggleTemplate(57)">
+      <h6>Gemini Canvas 8：SWOT 分析</h6>
+      <span class="tool-badge">Gemini Canvas</span>
+    </div>
+    <div class="template-body" id="body-57">
+      <label>👤 角色设定</label>
+      <textarea id="role-57" rows="3">你是一位拥有超过 40 年简报制作经验的视觉沟通专家。你擅长用 Gemini Canvas 边对话边调整，快速产出结构清晰的简报。核心原则：每页只讲一个重点，3 秒内让观众看懂。</textarea>
+      <label>📋 情境描述</label>
+      <textarea id="ctx-57" rows="4">我们公司要进入马来西亚市场，需要做一份 SWOT 分析给董事会看。我们的优势是台湾的技术经验，劣势是不了解本地市场。</textarea>
+      <label>🎯 期望产出</label>
+      <textarea id="exp-57" rows="4">请直接把以下指令贴到 Gemini，然后点击 Canvas 模式：请在 Gemini Canvas 中制作 SWOT 分析简报：(1) Strengths — 4 个内部优势 (2) Weaknesses — 4 个内部劣势 (3) Opportunities — 4 个外部机会 (4) Threats — 4 个外部威胁 (5) 策略矩阵：SO/WO/ST/WT 策略各 2 条 (6) 行动优先级排序。</textarea>
+      <div>
+        <button class="btn-generate" onclick="generatePrompt(57)"><i class="bi bi-magic"></i> 产生提示词</button>
+        <button class="btn-copy" onclick="copyPrompt(57)"><i class="bi bi-clipboard"></i> 一键复制</button>
+      </div>
+      <div class="output-area" id="output-57"></div>
+    </div>
+  </div>
+
+  <div class="template-card" data-category="Gemini Canvas">
+    <div class="template-header" onclick="toggleTemplate(58)">
+      <h6>Gemini Canvas 9：客户旅程</h6>
+      <span class="tool-badge">Gemini Canvas</span>
+    </div>
+    <div class="template-body" id="body-58">
+      <label>👤 角色设定</label>
+      <textarea id="role-58" rows="3">你是一位拥有超过 40 年简报制作经验的视觉沟通专家。你擅长用 Gemini Canvas 边对话边调整，快速产出结构清晰的简报。核心原则：每页只讲一个重点，3 秒内让观众看懂。</textarea>
+      <label>📋 情境描述</label>
+      <textarea id="ctx-58" rows="4">我需要整理我们客户从「第一次听说我们」到「成为忠实客户」的完整旅程，找出每个阶段可以优化的地方。</textarea>
+      <label>🎯 期望产出</label>
+      <textarea id="exp-58" rows="4">请直接把以下指令贴到 Gemini，然后点击 Canvas 模式：请在 Gemini Canvas 中制作客户旅程简报：5 个阶段 —— 认知→考虑→决策→使用→推荐。每个阶段标示：客户的行为、接触点、情绪曲线、我们可以做的优化。最后一页总结 3 个最需要改善的节点。</textarea>
+      <div>
+        <button class="btn-generate" onclick="generatePrompt(58)"><i class="bi bi-magic"></i> 产生提示词</button>
+        <button class="btn-copy" onclick="copyPrompt(58)"><i class="bi bi-clipboard"></i> 一键复制</button>
+      </div>
+      <div class="output-area" id="output-58"></div>
+    </div>
+  </div>
+
+  <div class="template-card" data-category="Gemini Canvas">
+    <div class="template-header" onclick="toggleTemplate(59)">
+      <h6>Gemini Canvas 10：价格方案</h6>
+      <span class="tool-badge">Gemini Canvas</span>
+    </div>
+    <div class="template-body" id="body-59">
+      <label>👤 角色设定</label>
+      <textarea id="role-59" rows="3">你是一位拥有超过 40 年简报制作经验的视觉沟通专家。你擅长用 Gemini Canvas 边对话边调整，快速产出结构清晰的简报。核心原则：每页只讲一个重点，3 秒内让观众看懂。</textarea>
+      <label>📋 情境描述</label>
+      <textarea id="ctx-59" rows="4">我们有 3 个服务套餐（基础版/专业版/企业版），需要一份清楚的价格比较简报给客户选择。目前 70% 客户选专业版。</textarea>
+      <label>🎯 期望产出</label>
+      <textarea id="exp-59" rows="4">请直接把以下指令贴到 Gemini，然后点击 Canvas 模式：请在 Gemini Canvas 中制作价格方案简报：(1) 3 个套餐并排比较 (2) 每个套餐的功能清单（勾选式）(3) 价格和付款方式 (4) 推荐方案标示（专业版加「最受欢迎」标签）(5) FAQ：常见问题 3 个 (6) CTA：免费试用 14 天。</textarea>
+      <div>
+        <button class="btn-generate" onclick="generatePrompt(59)"><i class="bi bi-magic"></i> 产生提示词</button>
+        <button class="btn-copy" onclick="copyPrompt(59)"><i class="bi bi-clipboard"></i> 一键复制</button>
+      </div>
+      <div class="output-area" id="output-59"></div>
+    </div>
+  </div>
+
+  <div class="template-card" data-category="NLM 简报">
+    <div class="template-header" onclick="toggleTemplate(60)">
+      <h6>NotebookLM 简报 1：年报→投资人简报</h6>
+      <span class="tool-badge">NotebookLM</span>
+    </div>
+    <div class="template-body" id="body-60">
+      <label>👤 角色设定</label>
+      <textarea id="role-60" rows="3">你是一位拥有超过 40 年资料整理与简报制作经验的知识管理专家。你擅长用 NotebookLM 把大量原始资料快速转化成结构清晰、重点突出的简报。核心原则：基于事实、杜绝幻觉、每页一个重点。</textarea>
+      <label>📋 情境描述</label>
+      <textarea id="ctx-60" rows="4">我把公司的年度报告 PDF（30 页）上传到 NotebookLM，想自动产出一份给投资人看的 10 页重点摘要简报。</textarea>
+      <label>🎯 期望产出</label>
+      <textarea id="exp-60" rows="4">上传年报后对 NotebookLM 说：请帮我把这份年报整理成 10 页投资人简报，每页一个重点：(1) 年度亮点 (2) 财务摘要 (3) 营收成长分析 (4) 利润率变化 (5) 新客户获取 (6) 产品发展 (7) 市场展望 (8) 风险因素 (9) 明年计划 (10) 投资亮点总结。</textarea>
+      <div>
+        <button class="btn-generate" onclick="generatePrompt(60)"><i class="bi bi-magic"></i> 产生提示词</button>
+        <button class="btn-copy" onclick="copyPrompt(60)"><i class="bi bi-clipboard"></i> 一键复制</button>
+      </div>
+      <div class="output-area" id="output-60"></div>
+    </div>
+  </div>
+
+  <div class="template-card" data-category="NLM 简报">
+    <div class="template-header" onclick="toggleTemplate(61)">
+      <h6>NotebookLM 简报 2：产品规格→介绍简报</h6>
+      <span class="tool-badge">NotebookLM</span>
+    </div>
+    <div class="template-body" id="body-61">
+      <label>👤 角色设定</label>
+      <textarea id="role-61" rows="3">你是一位拥有超过 40 年资料整理与简报制作经验的知识管理专家。你擅长用 NotebookLM 把大量原始资料快速转化成结构清晰、重点突出的简报。核心原则：基于事实、杜绝幻觉、每页一个重点。</textarea>
+      <label>📋 情境描述</label>
+      <textarea id="ctx-61" rows="4">我上传了 5 份产品规格 PDF 到 NotebookLM，需要把技术参数转化成客户听得懂的产品介绍简报。</textarea>
+      <label>🎯 期望产出</label>
+      <textarea id="exp-61" rows="4">上传规格书后说：请帮我把这些产品规格整理成客户版产品介绍简报：(1) 产品定位和目标客户 (2) 核心功能用白话文说明 (3) 技术优势用比喻解释 (4) 与同类产品比较 (5) 适用场景 (6) 成功案例 (7) 价格方案 (8) FAQ。不要用技术术语。</textarea>
+      <div>
+        <button class="btn-generate" onclick="generatePrompt(61)"><i class="bi bi-magic"></i> 产生提示词</button>
+        <button class="btn-copy" onclick="copyPrompt(61)"><i class="bi bi-clipboard"></i> 一键复制</button>
+      </div>
+      <div class="output-area" id="output-61"></div>
+    </div>
+  </div>
+
+  <div class="template-card" data-category="NLM 简报">
+    <div class="template-header" onclick="toggleTemplate(62)">
+      <h6>NotebookLM 简报 3：会议逐字稿→纪要</h6>
+      <span class="tool-badge">NotebookLM</span>
+    </div>
+    <div class="template-body" id="body-62">
+      <label>👤 角色设定</label>
+      <textarea id="role-62" rows="3">你是一位拥有超过 40 年资料整理与简报制作经验的知识管理专家。你擅长用 NotebookLM 把大量原始资料快速转化成结构清晰、重点突出的简报。核心原则：基于事实、杜绝幻觉、每页一个重点。</textarea>
+      <label>📋 情境描述</label>
+      <textarea id="ctx-62" rows="4">我上传了一场 2 小时客户需求访谈的逐字稿到 NotebookLM，需要整理成一份可以发给客户确认的会议纪要简报。</textarea>
+      <label>🎯 期望产出</label>
+      <textarea id="exp-62" rows="4">上传逐字稿后说：请帮我整理成会议纪要简报：(1) 会议基本信息 (2) 出席人员 (3) 讨论议题摘要（每个议题 3-5 个要点）(4) 客户提出的需求清单 (5) 达成的共识 (6) 待确认事项 (7) 下一步行动和时间表。请用条列式，简洁明了。</textarea>
+      <div>
+        <button class="btn-generate" onclick="generatePrompt(62)"><i class="bi bi-magic"></i> 产生提示词</button>
+        <button class="btn-copy" onclick="copyPrompt(62)"><i class="bi bi-clipboard"></i> 一键复制</button>
+      </div>
+      <div class="output-area" id="output-62"></div>
+    </div>
+  </div>
+
+  <div class="template-card" data-category="NLM 简报">
+    <div class="template-header" onclick="toggleTemplate(63)">
+      <h6>NotebookLM 简报 4：竞品资料→分析简报</h6>
+      <span class="tool-badge">NotebookLM</span>
+    </div>
+    <div class="template-body" id="body-63">
+      <label>👤 角色设定</label>
+      <textarea id="role-63" rows="3">你是一位拥有超过 40 年资料整理与简报制作经验的知识管理专家。你擅长用 NotebookLM 把大量原始资料快速转化成结构清晰、重点突出的简报。核心原则：基于事实、杜绝幻觉、每页一个重点。</textarea>
+      <label>📋 情境描述</label>
+      <textarea id="ctx-63" rows="4">我上传了 3 家竞争对手的产品介绍、定价页面和客户评价到 NotebookLM。需要整理成一份竞品分析简报给业务团队参考。</textarea>
+      <label>🎯 期望产出</label>
+      <textarea id="exp-63" rows="4">上传竞品资料后说：请帮我整理竞品分析简报：(1) 3 家竞品总览 (2) 产品功能对比表 (3) 定价策略比较 (4) 各自的优势和劣势 (5) 客户评价中的共同抱怨 (6) 我们可以利用的机会 (7) 建议的差异化策略。</textarea>
+      <div>
+        <button class="btn-generate" onclick="generatePrompt(63)"><i class="bi bi-magic"></i> 产生提示词</button>
+        <button class="btn-copy" onclick="copyPrompt(63)"><i class="bi bi-clipboard"></i> 一键复制</button>
+      </div>
+      <div class="output-area" id="output-63"></div>
+    </div>
+  </div>
+
+  <div class="template-card" data-category="NLM 简报">
+    <div class="template-header" onclick="toggleTemplate(64)">
+      <h6>NotebookLM 简报 5：客户回馈→满意度报告</h6>
+      <span class="tool-badge">NotebookLM</span>
+    </div>
+    <div class="template-body" id="body-64">
+      <label>👤 角色设定</label>
+      <textarea id="role-64" rows="3">你是一位拥有超过 40 年资料整理与简报制作经验的知识管理专家。你擅长用 NotebookLM 把大量原始资料快速转化成结构清晰、重点突出的简报。核心原则：基于事实、杜绝幻觉、每页一个重点。</textarea>
+      <label>📋 情境描述</label>
+      <textarea id="ctx-64" rows="4">我上传了 100 份客户满意度调查结果（Excel 和开放式回答）到 NotebookLM，需要整理成一份满意度报告简报给管理层看。</textarea>
+      <label>🎯 期望产出</label>
+      <textarea id="exp-64" rows="4">上传调查结果后说：请帮我整理客户满意度报告：(1) 整体满意度评分 (2) 各维度评分（产品/服务/价格/支持）(3) 满意度最高的 3 个方面 (4) 需要改善的 3 个方面 (5) 客户原声摘录（正面和负面各 3 则）(6) 改善建议和行动计划。</textarea>
+      <div>
+        <button class="btn-generate" onclick="generatePrompt(64)"><i class="bi bi-magic"></i> 产生提示词</button>
+        <button class="btn-copy" onclick="copyPrompt(64)"><i class="bi bi-clipboard"></i> 一键复制</button>
+      </div>
+      <div class="output-area" id="output-64"></div>
+    </div>
+  </div>
+
+  <div class="template-card" data-category="NLM 简报">
+    <div class="template-header" onclick="toggleTemplate(65)">
+      <h6>NotebookLM 简报 6：行业报告→趋势简报</h6>
+      <span class="tool-badge">NotebookLM</span>
+    </div>
+    <div class="template-body" id="body-65">
+      <label>👤 角色设定</label>
+      <textarea id="role-65" rows="3">你是一位拥有超过 40 年资料整理与简报制作经验的知识管理专家。你擅长用 NotebookLM 把大量原始资料快速转化成结构清晰、重点突出的简报。核心原则：基于事实、杜绝幻觉、每页一个重点。</textarea>
+      <label>📋 情境描述</label>
+      <textarea id="ctx-65" rows="4">我上传了 3 份 AI 行业研究报告（McKinsey、Gartner、IDC）到 NotebookLM，需要整理成一份给管理层看的趋势摘要简报。</textarea>
+      <label>🎯 期望产出</label>
+      <textarea id="exp-65" rows="4">上传报告后说：请帮我整理 AI 行业趋势简报：(1) 3 份报告的核心发现 (2) AI 对我们行业的影响 (3) 关键数据和预测 (4) 成功案例 (5) 风险和挑战 (6) 我们应该采取的行动 (7) 投资建议。用数据说话，每个要点附来源。</textarea>
+      <div>
+        <button class="btn-generate" onclick="generatePrompt(65)"><i class="bi bi-magic"></i> 产生提示词</button>
+        <button class="btn-copy" onclick="copyPrompt(65)"><i class="bi bi-clipboard"></i> 一键复制</button>
+      </div>
+      <div class="output-area" id="output-65"></div>
+    </div>
+  </div>
+
+  <div class="template-card" data-category="NLM 简报">
+    <div class="template-header" onclick="toggleTemplate(66)">
+      <h6>NotebookLM 简报 7：培训手册→培训摘要</h6>
+      <span class="tool-badge">NotebookLM</span>
+    </div>
+    <div class="template-body" id="body-66">
+      <label>👤 角色设定</label>
+      <textarea id="role-66" rows="3">你是一位拥有超过 40 年资料整理与简报制作经验的知识管理专家。你擅长用 NotebookLM 把大量原始资料快速转化成结构清晰、重点突出的简报。核心原则：基于事实、杜绝幻觉、每页一个重点。</textarea>
+      <label>📋 情境描述</label>
+      <textarea id="ctx-66" rows="4">我上传了公司的新员工培训手册（50 页 PDF）到 NotebookLM，需要整理成一份 15 分钟可以讲完的培训摘要简报。</textarea>
+      <label>🎯 期望产出</label>
+      <textarea id="exp-66" rows="4">上传培训手册后说：请帮我整理成 15 分钟培训摘要简报：(1) 公司核心价值观（3 点）(2) 最重要的 5 个工作流程 (3) 常用工具操作重点 (4) 常见问题 Q&A (5) 紧急联系人清单 (6) 试用期注意事项。每页控制在 5 个要点以内。</textarea>
+      <div>
+        <button class="btn-generate" onclick="generatePrompt(66)"><i class="bi bi-magic"></i> 产生提示词</button>
+        <button class="btn-copy" onclick="copyPrompt(66)"><i class="bi bi-clipboard"></i> 一键复制</button>
+      </div>
+      <div class="output-area" id="output-66"></div>
+    </div>
+  </div>
+
+  <div class="template-card" data-category="NLM 简报">
+    <div class="template-header" onclick="toggleTemplate(67)">
+      <h6>NotebookLM 简报 8：销售数据→业绩简报</h6>
+      <span class="tool-badge">NotebookLM</span>
+    </div>
+    <div class="template-body" id="body-67">
+      <label>👤 角色设定</label>
+      <textarea id="role-67" rows="3">你是一位拥有超过 40 年资料整理与简报制作经验的知识管理专家。你擅长用 NotebookLM 把大量原始资料快速转化成结构清晰、重点突出的简报。核心原则：基于事实、杜绝幻觉、每页一个重点。</textarea>
+      <label>📋 情境描述</label>
+      <textarea id="ctx-67" rows="4">我上传了过去 12 个月的销售数据 Excel 到 NotebookLM，需要整理成一份给 CEO 看的业绩分析简报。</textarea>
+      <label>🎯 期望产出</label>
+      <textarea id="exp-67" rows="4">上传数据后说：请帮我分析销售数据并整理成业绩简报：(1) 年度营收总额和增长率 (2) 按月份的营收趋势 (3) 前 5 大客户贡献 (4) 产品线营收占比 (5) 区域分布 (6) 同比增长最快和最慢的类别 (7) 预测下一季度趋势 (8) 建议行动。</textarea>
+      <div>
+        <button class="btn-generate" onclick="generatePrompt(67)"><i class="bi bi-magic"></i> 产生提示词</button>
+        <button class="btn-copy" onclick="copyPrompt(67)"><i class="bi bi-clipboard"></i> 一键复制</button>
+      </div>
+      <div class="output-area" id="output-67"></div>
+    </div>
+  </div>
+
+  <div class="template-card" data-category="NLM 简报">
+    <div class="template-header" onclick="toggleTemplate(68)">
+      <h6>NotebookLM 简报 9：法规文件→合规要点</h6>
+      <span class="tool-badge">NotebookLM</span>
+    </div>
+    <div class="template-body" id="body-68">
+      <label>👤 角色设定</label>
+      <textarea id="role-68" rows="3">你是一位拥有超过 40 年资料整理与简报制作经验的知识管理专家。你擅长用 NotebookLM 把大量原始资料快速转化成结构清晰、重点突出的简报。核心原则：基于事实、杜绝幻觉、每页一个重点。</textarea>
+      <label>📋 情境描述</label>
+      <textarea id="ctx-68" rows="4">我上传了新的个人资料保护法（PDPA）法规文件到 NotebookLM，需要整理成一份给全公司的合规要点简报。</textarea>
+      <label>🎯 期望产出</label>
+      <textarea id="exp-68" rows="4">上传法规后说：请帮我整理 PDPA 合规要点简报：(1) 法规生效日期和适用范围 (2) 企业必须做的 5 件事 (3) 禁止做的 3 件事 (4) 违规罚则 (5) 我们公司目前需要调整的地方 (6) 员工日常注意事项 (7) 检查清单。用白话文，不要法律术语。</textarea>
+      <div>
+        <button class="btn-generate" onclick="generatePrompt(68)"><i class="bi bi-magic"></i> 产生提示词</button>
+        <button class="btn-copy" onclick="copyPrompt(68)"><i class="bi bi-clipboard"></i> 一键复制</button>
+      </div>
+      <div class="output-area" id="output-68"></div>
+    </div>
+  </div>
+
+  <div class="template-card" data-category="NLM 简报">
+    <div class="template-header" onclick="toggleTemplate(69)">
+      <h6>NotebookLM 简报 10：客户提问→FAQ 简报</h6>
+      <span class="tool-badge">NotebookLM</span>
+    </div>
+    <div class="template-body" id="body-69">
+      <label>👤 角色设定</label>
+      <textarea id="role-69" rows="3">你是一位拥有超过 40 年资料整理与简报制作经验的知识管理专家。你擅长用 NotebookLM 把大量原始资料快速转化成结构清晰、重点突出的简报。核心原则：基于事实、杜绝幻觉、每页一个重点。</textarea>
+      <label>📋 情境描述</label>
+      <textarea id="ctx-69" rows="4">我上传了过去半年客户的 200 个提问记录（客服系统汇出）到 NotebookLM，需要整理成一份标准 FAQ 简报给客服团队和官网使用。</textarea>
+      <label>🎯 期望产出</label>
+      <textarea id="exp-69" rows="4">上传提问记录后说：请帮我整理 FAQ 简报：(1) 最常被问的 10 个问题排名 (2) 每个问题的标准回答（100 字以内）(3) 按类别分组：产品/价格/售后/技术 (4) 需要升级处理的问题类型 (5) 建议新增到官网的 FAQ 内容。</textarea>
+      <div>
+        <button class="btn-generate" onclick="generatePrompt(69)"><i class="bi bi-magic"></i> 产生提示词</button>
+        <button class="btn-copy" onclick="copyPrompt(69)"><i class="bi bi-clipboard"></i> 一键复制</button>
+      </div>
+      <div class="output-area" id="output-69"></div>
+    </div>
+  </div>
+
+  <div class="template-card" data-category="Perplexity">
+    <div class="template-header" onclick="toggleTemplate(70)">
+      <h6>Perplexity 研究 1：餐饮连锁</h6>
+      <span class="tool-badge">Perplexity</span>
+    </div>
+    <div class="template-body" id="body-70">
+      <label>👤 角色设定</label>
+      <textarea id="role-70" rows="3">你是一位拥有超过 40 年市场研究经验的商业情报专家，专精于用 Perplexity 的深入研究（Deep Research）功能在 15 分钟内完成原本需要 2 小时的客户背景调查。你的研究产出每次都能让业务员在拜访时让客户惊叹「你真的做了功课」。</textarea>
+      <label>📋 情境描述</label>
+      <textarea id="ctx-70" rows="4">我想开发一家在新山有 8 家分店的连锁茶餐室「大家乐」作为客户，需要在拜访前做深度研究。</textarea>
+      <label>🎯 期望产出</label>
+      <textarea id="exp-70" rows="4">请在 Perplexity（perplexity.ai）中点击「深入研究」，贴入以下指令：请帮我用 Perplexity 搜索以下信息：(1)「大家乐」茶餐室的分店数量、位置、经营历史 (2) 近期新闻或扩张计划 (3) 马来西亚连锁茶餐室行业的主要挑战 (4) 他们的竞争对手是谁 (5) 老板或管理层的公开信息。请用「深入研究」模式，产出一份 1 页客户摘要。</textarea>
+      <div>
+        <button class="btn-generate" onclick="generatePrompt(70)"><i class="bi bi-magic"></i> 产生提示词</button>
+        <button class="btn-copy" onclick="copyPrompt(70)"><i class="bi bi-clipboard"></i> 一键复制</button>
+      </div>
+      <div class="output-area" id="output-70"></div>
+    </div>
+  </div>
+
+  <div class="template-card" data-category="Perplexity">
+    <div class="template-header" onclick="toggleTemplate(71)">
+      <h6>Perplexity 研究 2：零售品牌</h6>
+      <span class="tool-badge">Perplexity</span>
+    </div>
+    <div class="template-body" id="body-71">
+      <label>👤 角色设定</label>
+      <textarea id="role-71" rows="3">你是一位拥有超过 40 年市场研究经验的商业情报专家，专精于用 Perplexity 的深入研究（Deep Research）功能在 15 分钟内完成原本需要 2 小时的客户背景调查。你的研究产出每次都能让业务员在拜访时让客户惊叹「你真的做了功课」。</textarea>
+      <label>📋 情境描述</label>
+      <textarea id="ctx-71" rows="4">我想了解一家马来西亚本土服饰品牌「Padini」的经营状况和市场定位，他们是我们的潜在客户。</textarea>
+      <label>🎯 期望产出</label>
+      <textarea id="exp-71" rows="4">请在 Perplexity（perplexity.ai）中点击「深入研究」，贴入以下指令：请帮我用 Perplexity 深入研究 Padini Holdings：(1) 公司背景和品牌矩阵 (2) 最新财报关键数据 (3) 数位转型策略和电商布局 (4) 近 6 个月的重要新闻 (5) 他们目前面临的最大挑战 (6) 可能的合作切入点。</textarea>
+      <div>
+        <button class="btn-generate" onclick="generatePrompt(71)"><i class="bi bi-magic"></i> 产生提示词</button>
+        <button class="btn-copy" onclick="copyPrompt(71)"><i class="bi bi-clipboard"></i> 一键复制</button>
+      </div>
+      <div class="output-area" id="output-71"></div>
+    </div>
+  </div>
+
+  <div class="template-card" data-category="Perplexity">
+    <div class="template-header" onclick="toggleTemplate(72)">
+      <h6>Perplexity 研究 3：房地产公司</h6>
+      <span class="tool-badge">Perplexity</span>
+    </div>
+    <div class="template-body" id="body-72">
+      <label>👤 角色设定</label>
+      <textarea id="role-72" rows="3">你是一位拥有超过 40 年市场研究经验的商业情报专家，专精于用 Perplexity 的深入研究（Deep Research）功能在 15 分钟内完成原本需要 2 小时的客户背景调查。你的研究产出每次都能让业务员在拜访时让客户惊叹「你真的做了功课」。</textarea>
+      <label>📋 情境描述</label>
+      <textarea id="ctx-72" rows="4">我要拜访一家新山的房地产开发商「碧桂园森林城市」，需要了解他们的最新动态和可能的需求。</textarea>
+      <label>🎯 期望产出</label>
+      <textarea id="exp-72" rows="4">请在 Perplexity（perplexity.ai）中点击「深入研究」，贴入以下指令：请帮我用 Perplexity 深入研究碧桂园森林城市：(1) 项目最新进展和入住率 (2) 近期的销售策略和优惠活动 (3) 面临的挑战（如签证、配套设施）(4) 管理层近期的公开发言 (5) 竞争对手分析 (6) 他们可能需要什么类型的培训或服务。</textarea>
+      <div>
+        <button class="btn-generate" onclick="generatePrompt(72)"><i class="bi bi-magic"></i> 产生提示词</button>
+        <button class="btn-copy" onclick="copyPrompt(72)"><i class="bi bi-clipboard"></i> 一键复制</button>
+      </div>
+      <div class="output-area" id="output-72"></div>
+    </div>
+  </div>
+
+  <div class="template-card" data-category="Perplexity">
+    <div class="template-header" onclick="toggleTemplate(73)">
+      <h6>Perplexity 研究 4：科技新创</h6>
+      <span class="tool-badge">Perplexity</span>
+    </div>
+    <div class="template-body" id="body-73">
+      <label>👤 角色设定</label>
+      <textarea id="role-73" rows="3">你是一位拥有超过 40 年市场研究经验的商业情报专家，专精于用 Perplexity 的深入研究（Deep Research）功能在 15 分钟内完成原本需要 2 小时的客户背景调查。你的研究产出每次都能让业务员在拜访时让客户惊叹「你真的做了功课」。</textarea>
+      <label>📋 情境描述</label>
+      <textarea id="ctx-73" rows="4">我想了解一家马来西亚的科技新创「Carsome」，他们正在快速成长，可能是我们的潜在客户。</textarea>
+      <label>🎯 期望产出</label>
+      <textarea id="exp-73" rows="4">请在 Perplexity（perplexity.ai）中点击「深入研究」，贴入以下指令：请帮我用 Perplexity 深入研究 Carsome：(1) 公司简介和融资历程 (2) 目前的估值和员工规模 (3) 商业模式和收入来源 (4) 最近的扩张计划 (5) 面临的行业挑战 (6) 他们的人才培训需求和可能的合作机会。</textarea>
+      <div>
+        <button class="btn-generate" onclick="generatePrompt(73)"><i class="bi bi-magic"></i> 产生提示词</button>
+        <button class="btn-copy" onclick="copyPrompt(73)"><i class="bi bi-clipboard"></i> 一键复制</button>
+      </div>
+      <div class="output-area" id="output-73"></div>
+    </div>
+  </div>
+
+  <div class="template-card" data-category="Perplexity">
+    <div class="template-header" onclick="toggleTemplate(74)">
+      <h6>Perplexity 研究 5：制造业客户</h6>
+      <span class="tool-badge">Perplexity</span>
+    </div>
+    <div class="template-body" id="body-74">
+      <label>👤 角色设定</label>
+      <textarea id="role-74" rows="3">你是一位拥有超过 40 年市场研究经验的商业情报专家，专精于用 Perplexity 的深入研究（Deep Research）功能在 15 分钟内完成原本需要 2 小时的客户背景调查。你的研究产出每次都能让业务员在拜访时让客户惊叹「你真的做了功课」。</textarea>
+      <label>📋 情境描述</label>
+      <textarea id="ctx-74" rows="4">我要拜访一家位于新山的电子零件制造商「伟特集团」，他们有 500 名员工。需要拜访前的深度研究。</textarea>
+      <label>🎯 期望产出</label>
+      <textarea id="exp-74" rows="4">请在 Perplexity（perplexity.ai）中点击「深入研究」，贴入以下指令：请帮我用 Perplexity 深入研究伟特集团：(1) 公司背景、产品线和主要客户 (2) 最新财报或营收信息 (3) 智能制造或数位转型的进展 (4) 人力资源挑战 (5) ESG 或可持续发展计划 (6) 他们可能需要的 AI 培训方向。</textarea>
+      <div>
+        <button class="btn-generate" onclick="generatePrompt(74)"><i class="bi bi-magic"></i> 产生提示词</button>
+        <button class="btn-copy" onclick="copyPrompt(74)"><i class="bi bi-clipboard"></i> 一键复制</button>
+      </div>
+      <div class="output-area" id="output-74"></div>
+    </div>
+  </div>
+
+  <div class="template-card" data-category="Perplexity">
+    <div class="template-header" onclick="toggleTemplate(75)">
+      <h6>Perplexity 研究 6：医疗机构</h6>
+      <span class="tool-badge">Perplexity</span>
+    </div>
+    <div class="template-body" id="body-75">
+      <label>👤 角色设定</label>
+      <textarea id="role-75" rows="3">你是一位拥有超过 40 年市场研究经验的商业情报专家，专精于用 Perplexity 的深入研究（Deep Research）功能在 15 分钟内完成原本需要 2 小时的客户背景调查。你的研究产出每次都能让业务员在拜访时让客户惊叹「你真的做了功课」。</textarea>
+      <label>📋 情境描述</label>
+      <textarea id="ctx-75" rows="4">我要拜访新山最大的私立医院之一「立康专科医院」，他们想了解 AI 在医疗行政中的应用。</textarea>
+      <label>🎯 期望产出</label>
+      <textarea id="exp-75" rows="4">请在 Perplexity（perplexity.ai）中点击「深入研究」，贴入以下指令：请帮我用 Perplexity 深入研究立康专科医院：(1) 医院规模、专科科室和床位数 (2) 近期扩张或升级计划 (3) 数位化程度（是否有 HIS 系统）(4) AI 在马来西亚私立医院的应用案例 (5) 他们可能面临的行政效率挑战 (6) 培训需求分析。</textarea>
+      <div>
+        <button class="btn-generate" onclick="generatePrompt(75)"><i class="bi bi-magic"></i> 产生提示词</button>
+        <button class="btn-copy" onclick="copyPrompt(75)"><i class="bi bi-clipboard"></i> 一键复制</button>
+      </div>
+      <div class="output-area" id="output-75"></div>
+    </div>
+  </div>
+
+  <div class="template-card" data-category="Perplexity">
+    <div class="template-header" onclick="toggleTemplate(76)">
+      <h6>Perplexity 研究 7：教育机构</h6>
+      <span class="tool-badge">Perplexity</span>
+    </div>
+    <div class="template-body" id="body-76">
+      <label>👤 角色设定</label>
+      <textarea id="role-76" rows="3">你是一位拥有超过 40 年市场研究经验的商业情报专家，专精于用 Perplexity 的深入研究（Deep Research）功能在 15 分钟内完成原本需要 2 小时的客户背景调查。你的研究产出每次都能让业务员在拜访时让客户惊叹「你真的做了功课」。</textarea>
+      <label>📋 情境描述</label>
+      <textarea id="ctx-76" rows="4">我想开发新山的一所私立大学「南方大学学院」作为培训客户，需要了解他们的 AI 教育布局。</textarea>
+      <label>🎯 期望产出</label>
+      <textarea id="exp-76" rows="4">请在 Perplexity（perplexity.ai）中点击「深入研究」，贴入以下指令：请帮我用 Perplexity 深入研究南方大学学院：(1) 学校规模、科系设置和学生人数 (2) 目前的 AI 相关课程或计划 (3) 与企业合作的培训项目 (4) 近期的重点发展方向 (5) 校方对 AI 教育的公开态度 (6) 可能的合作模式。</textarea>
+      <div>
+        <button class="btn-generate" onclick="generatePrompt(76)"><i class="bi bi-magic"></i> 产生提示词</button>
+        <button class="btn-copy" onclick="copyPrompt(76)"><i class="bi bi-clipboard"></i> 一键复制</button>
+      </div>
+      <div class="output-area" id="output-76"></div>
+    </div>
+  </div>
+
+  <div class="template-card" data-category="Perplexity">
+    <div class="template-header" onclick="toggleTemplate(77)">
+      <h6>Perplexity 研究 8：金融公司</h6>
+      <span class="tool-badge">Perplexity</span>
+    </div>
+    <div class="template-body" id="body-77">
+      <label>👤 角色设定</label>
+      <textarea id="role-77" rows="3">你是一位拥有超过 40 年市场研究经验的商业情报专家，专精于用 Perplexity 的深入研究（Deep Research）功能在 15 分钟内完成原本需要 2 小时的客户背景调查。你的研究产出每次都能让业务员在拜访时让客户惊叹「你真的做了功课」。</textarea>
+      <label>📋 情境描述</label>
+      <textarea id="ctx-77" rows="4">我要拜访马来西亚的 CIMB 银行新山分行，他们对 AI 在零售银行中的应用感兴趣。</textarea>
+      <label>🎯 期望产出</label>
+      <textarea id="exp-77" rows="4">请在 Perplexity（perplexity.ai）中点击「深入研究」，贴入以下指令：请帮我用 Perplexity 深入研究 CIMB 的 AI 策略：(1) CIMB 的数位转型计划 (2) 目前使用的 AI 工具和应用场景 (3) CEO 对 AI 的公开发言 (4) 马来西亚银行业 AI 应用的最新趋势 (5) CIMB 面临的竞争压力 (6) 可能的培训需求。</textarea>
+      <div>
+        <button class="btn-generate" onclick="generatePrompt(77)"><i class="bi bi-magic"></i> 产生提示词</button>
+        <button class="btn-copy" onclick="copyPrompt(77)"><i class="bi bi-clipboard"></i> 一键复制</button>
+      </div>
+      <div class="output-area" id="output-77"></div>
+    </div>
+  </div>
+
+  <div class="template-card" data-category="Perplexity">
+    <div class="template-header" onclick="toggleTemplate(78)">
+      <h6>Perplexity 研究 9：物流公司</h6>
+      <span class="tool-badge">Perplexity</span>
+    </div>
+    <div class="template-body" id="body-78">
+      <label>👤 角色设定</label>
+      <textarea id="role-78" rows="3">你是一位拥有超过 40 年市场研究经验的商业情报专家，专精于用 Perplexity 的深入研究（Deep Research）功能在 15 分钟内完成原本需要 2 小时的客户背景调查。你的研究产出每次都能让业务员在拜访时让客户惊叹「你真的做了功课」。</textarea>
+      <label>📋 情境描述</label>
+      <textarea id="ctx-78" rows="4">我要拜访一家新山的物流公司「Ninja Van Malaysia」，他们在东南亚快速扩张。</textarea>
+      <label>🎯 期望产出</label>
+      <textarea id="exp-78" rows="4">请在 Perplexity（perplexity.ai）中点击「深入研究」，贴入以下指令：请帮我用 Perplexity 深入研究 Ninja Van Malaysia：(1) 公司背景和服务范围 (2) 技术投资和自动化程度 (3) 最新融资和扩张计划 (4) 与竞争对手的差异化 (5) 面临的运营挑战 (6) 他们的团队培训需求。</textarea>
+      <div>
+        <button class="btn-generate" onclick="generatePrompt(78)"><i class="bi bi-magic"></i> 产生提示词</button>
+        <button class="btn-copy" onclick="copyPrompt(78)"><i class="bi bi-clipboard"></i> 一键复制</button>
+      </div>
+      <div class="output-area" id="output-78"></div>
+    </div>
+  </div>
+
+  <div class="template-card" data-category="Perplexity">
+    <div class="template-header" onclick="toggleTemplate(79)">
+      <h6>Perplexity 研究 10：电商平台</h6>
+      <span class="tool-badge">Perplexity</span>
+    </div>
+    <div class="template-body" id="body-79">
+      <label>👤 角色设定</label>
+      <textarea id="role-79" rows="3">你是一位拥有超过 40 年市场研究经验的商业情报专家，专精于用 Perplexity 的深入研究（Deep Research）功能在 15 分钟内完成原本需要 2 小时的客户背景调查。你的研究产出每次都能让业务员在拜访时让客户惊叹「你真的做了功课」。</textarea>
+      <label>📋 情境描述</label>
+      <textarea id="ctx-79" rows="4">我想了解马来西亚的 Shopee 生态系统，找出我们可以服务的 Shopee 卖家客群。</textarea>
+      <label>🎯 期望产出</label>
+      <textarea id="exp-79" rows="4">请在 Perplexity（perplexity.ai）中点击「深入研究」，贴入以下指令：请帮我用 Perplexity 深入研究 Shopee Malaysia 生态：(1) 马来西亚 Shopee 的市场规模和增长 (2) 活跃卖家数量和分布 (3) 卖家面临的 3 大挑战 (4) Shopee 官方提供的卖家培训 (5) 第三方培训服务的市场缺口 (6) 我们可以切入的机会点。</textarea>
+      <div>
+        <button class="btn-generate" onclick="generatePrompt(79)"><i class="bi bi-magic"></i> 产生提示词</button>
+        <button class="btn-copy" onclick="copyPrompt(79)"><i class="bi bi-clipboard"></i> 一键复制</button>
+      </div>
+      <div class="output-area" id="output-79"></div>
+    </div>
+  </div>
+
+  <div class="template-card" data-category="NLM 知识库">
+    <div class="template-header" onclick="toggleTemplate(80)">
+      <h6>NotebookLM 知识库 1：产品规格库</h6>
+      <span class="tool-badge">NotebookLM</span>
+    </div>
+    <div class="template-body" id="body-80">
+      <label>👤 角色设定</label>
+      <textarea id="role-80" rows="3">你是一位拥有超过 40 年企业知识管理经验的 AI 应用专家。你擅长用 NotebookLM 把散落在各处的企业知识（PDF、Excel、文件）整合成一个「随问随答」的 AI 知识库，让团队成员不用再翻文件、不用再问老员工，AI 直接给出基于真实资料的精准回答。</textarea>
+      <label>📋 情境描述</label>
+      <textarea id="ctx-80" rows="4">我们有 50 份产品规格 PDF，业务员每次被客户问到技术问题都要翻半天。我想建一个「随问随答」的产品知识库。</textarea>
+      <label>🎯 期望产出</label>
+      <textarea id="exp-80" rows="4">请上传所有产品 PDF 到 NotebookLM，然后测试提问：「客户问我们的 A 型号和 B 型号差在哪里，请用白话文回答，不要技术术语，控制在 100 字以内」。NotebookLM 会基于你的真实资料回答，每个答案都附来源页码。</textarea>
+      <div>
+        <button class="btn-generate" onclick="generatePrompt(80)"><i class="bi bi-magic"></i> 产生提示词</button>
+        <button class="btn-copy" onclick="copyPrompt(80)"><i class="bi bi-clipboard"></i> 一键复制</button>
+      </div>
+      <div class="output-area" id="output-80"></div>
+    </div>
+  </div>
+
+  <div class="template-card" data-category="NLM 知识库">
+    <div class="template-header" onclick="toggleTemplate(81)">
+      <h6>NotebookLM 知识库 2：客户资料库</h6>
+      <span class="tool-badge">NotebookLM</span>
+    </div>
+    <div class="template-body" id="body-81">
+      <label>👤 角色设定</label>
+      <textarea id="role-81" rows="3">你是一位拥有超过 40 年企业知识管理经验的 AI 应用专家。你擅长用 NotebookLM 把散落在各处的企业知识（PDF、Excel、文件）整合成一个「随问随答」的 AI 知识库，让团队成员不用再翻文件、不用再问老员工，AI 直接给出基于真实资料的精准回答。</textarea>
+      <label>📋 情境描述</label>
+      <textarea id="ctx-81" rows="4">我把 CRM 汇出的客户资料上传到 NotebookLM，想建一个可以快速查询客户历史的知识库。</textarea>
+      <label>🎯 期望产出</label>
+      <textarea id="exp-81" rows="4">上传 CRM 数据后测试：「帮我整理客户 A 的完整互动历史，包括购买记录、服务请求、最近一次联系时间和内容」。也可以问：「哪些客户超过 3 个月没联系了？」</textarea>
+      <div>
+        <button class="btn-generate" onclick="generatePrompt(81)"><i class="bi bi-magic"></i> 产生提示词</button>
+        <button class="btn-copy" onclick="copyPrompt(81)"><i class="bi bi-clipboard"></i> 一键复制</button>
+      </div>
+      <div class="output-area" id="output-81"></div>
+    </div>
+  </div>
+
+  <div class="template-card" data-category="NLM 知识库">
+    <div class="template-header" onclick="toggleTemplate(82)">
+      <h6>NotebookLM 知识库 3：竞品分析库</h6>
+      <span class="tool-badge">NotebookLM</span>
+    </div>
+    <div class="template-body" id="body-82">
+      <label>👤 角色设定</label>
+      <textarea id="role-82" rows="3">你是一位拥有超过 40 年企业知识管理经验的 AI 应用专家。你擅长用 NotebookLM 把散落在各处的企业知识（PDF、Excel、文件）整合成一个「随问随答」的 AI 知识库，让团队成员不用再翻文件、不用再问老员工，AI 直接给出基于真实资料的精准回答。</textarea>
+      <label>📋 情境描述</label>
+      <textarea id="ctx-82" rows="4">我收集了 3 家竞争对手的产品手册、价格表和客户评价，想建一个竞品分析知识库，让业务员随时查询。</textarea>
+      <label>🎯 期望产出</label>
+      <textarea id="exp-82" rows="4">上传竞品资料后测试：「客户问我们跟竞品 A 比有什么优势，请从功能、价格、售后三个维度回答，每个维度 50 字以内」。也可以问：「竞品 B 最常被客户抱怨的 3 个问题是什么？」</textarea>
+      <div>
+        <button class="btn-generate" onclick="generatePrompt(82)"><i class="bi bi-magic"></i> 产生提示词</button>
+        <button class="btn-copy" onclick="copyPrompt(82)"><i class="bi bi-clipboard"></i> 一键复制</button>
+      </div>
+      <div class="output-area" id="output-82"></div>
+    </div>
+  </div>
+
+  <div class="template-card" data-category="NLM 知识库">
+    <div class="template-header" onclick="toggleTemplate(83)">
+      <h6>NotebookLM 知识库 4：销售话术库</h6>
+      <span class="tool-badge">NotebookLM</span>
+    </div>
+    <div class="template-body" id="body-83">
+      <label>👤 角色设定</label>
+      <textarea id="role-83" rows="3">你是一位拥有超过 40 年企业知识管理经验的 AI 应用专家。你擅长用 NotebookLM 把散落在各处的企业知识（PDF、Excel、文件）整合成一个「随问随答」的 AI 知识库，让团队成员不用再翻文件、不用再问老员工，AI 直接给出基于真实资料的精准回答。</textarea>
+      <label>📋 情境描述</label>
+      <textarea id="ctx-83" rows="4">我把过去 20 个成功成交的案例记录上传到 NotebookLM，包括客户背景、异议处理和成交关键。想建一个话术参考库。</textarea>
+      <label>🎯 期望产出</label>
+      <textarea id="exp-83" rows="4">上传案例后测试：「客户说太贵了，请从过去的成交案例中找出 3 种有效的回应方式」。也可以问：「面对制造业客户，过去最有效的破冰话术是什么？」</textarea>
+      <div>
+        <button class="btn-generate" onclick="generatePrompt(83)"><i class="bi bi-magic"></i> 产生提示词</button>
+        <button class="btn-copy" onclick="copyPrompt(83)"><i class="bi bi-clipboard"></i> 一键复制</button>
+      </div>
+      <div class="output-area" id="output-83"></div>
+    </div>
+  </div>
+
+  <div class="template-card" data-category="NLM 知识库">
+    <div class="template-header" onclick="toggleTemplate(84)">
+      <h6>NotebookLM 知识库 5：行业法规库</h6>
+      <span class="tool-badge">NotebookLM</span>
+    </div>
+    <div class="template-body" id="body-84">
+      <label>👤 角色设定</label>
+      <textarea id="role-84" rows="3">你是一位拥有超过 40 年企业知识管理经验的 AI 应用专家。你擅长用 NotebookLM 把散落在各处的企业知识（PDF、Excel、文件）整合成一个「随问随答」的 AI 知识库，让团队成员不用再翻文件、不用再问老员工，AI 直接给出基于真实资料的精准回答。</textarea>
+      <label>📋 情境描述</label>
+      <textarea id="ctx-84" rows="4">我上传了跟我们行业相关的 5 份法规文件，想建一个让业务员快速查询合规要求的知识库。</textarea>
+      <label>🎯 期望产出</label>
+      <textarea id="exp-84" rows="4">上传法规后测试：「客户问我们的产品符不符合 XXX 标准，请用白话文回答，并指出具体是哪份法规的第几条」。也可以问：「如果客户在食品业，他们需要符合哪些特殊要求？」</textarea>
+      <div>
+        <button class="btn-generate" onclick="generatePrompt(84)"><i class="bi bi-magic"></i> 产生提示词</button>
+        <button class="btn-copy" onclick="copyPrompt(84)"><i class="bi bi-clipboard"></i> 一键复制</button>
+      </div>
+      <div class="output-area" id="output-84"></div>
+    </div>
+  </div>
+
+  <div class="template-card" data-category="NLM 知识库">
+    <div class="template-header" onclick="toggleTemplate(85)">
+      <h6>NotebookLM 知识库 6：会议记录库</h6>
+      <span class="tool-badge">NotebookLM</span>
+    </div>
+    <div class="template-body" id="body-85">
+      <label>👤 角色设定</label>
+      <textarea id="role-85" rows="3">你是一位拥有超过 40 年企业知识管理经验的 AI 应用专家。你擅长用 NotebookLM 把散落在各处的企业知识（PDF、Excel、文件）整合成一个「随问随答」的 AI 知识库，让团队成员不用再翻文件、不用再问老员工，AI 直接给出基于真实资料的精准回答。</textarea>
+      <label>📋 情境描述</label>
+      <textarea id="ctx-85" rows="4">我把过去 3 个月跟所有客户的会议逐字稿上传到 NotebookLM，想快速查找之前讨论过的内容。</textarea>
+      <label>🎯 期望产出</label>
+      <textarea id="exp-85" rows="4">上传逐字稿后测试：「上次跟客户 A 开会时，他们提到了什么具体需求？」「哪些客户提到过对价格有疑虑？」「整理所有客户提到的共同痛点」。</textarea>
+      <div>
+        <button class="btn-generate" onclick="generatePrompt(85)"><i class="bi bi-magic"></i> 产生提示词</button>
+        <button class="btn-copy" onclick="copyPrompt(85)"><i class="bi bi-clipboard"></i> 一键复制</button>
+      </div>
+      <div class="output-area" id="output-85"></div>
+    </div>
+  </div>
+
+  <div class="template-card" data-category="NLM 知识库">
+    <div class="template-header" onclick="toggleTemplate(86)">
+      <h6>NotebookLM 知识库 7：培训教材库</h6>
+      <span class="tool-badge">NotebookLM</span>
+    </div>
+    <div class="template-body" id="body-86">
+      <label>👤 角色设定</label>
+      <textarea id="role-86" rows="3">你是一位拥有超过 40 年企业知识管理经验的 AI 应用专家。你擅长用 NotebookLM 把散落在各处的企业知识（PDF、Excel、文件）整合成一个「随问随答」的 AI 知识库，让团队成员不用再翻文件、不用再问老员工，AI 直接给出基于真实资料的精准回答。</textarea>
+      <label>📋 情境描述</label>
+      <textarea id="ctx-86" rows="4">我们的内部培训手册有 200 页，新员工总是找不到需要的信息。我想用 NotebookLM 建一个可以提问的培训知识库。</textarea>
+      <label>🎯 期望产出</label>
+      <textarea id="exp-86" rows="4">上传培训手册后测试：「新员工想知道请假流程，请简单说明步骤」「公司的报销上限是多少？需要什么单据？」「试用期的考核标准是什么？」</textarea>
+      <div>
+        <button class="btn-generate" onclick="generatePrompt(86)"><i class="bi bi-magic"></i> 产生提示词</button>
+        <button class="btn-copy" onclick="copyPrompt(86)"><i class="bi bi-clipboard"></i> 一键复制</button>
+      </div>
+      <div class="output-area" id="output-86"></div>
+    </div>
+  </div>
+
+  <div class="template-card" data-category="NLM 知识库">
+    <div class="template-header" onclick="toggleTemplate(87)">
+      <h6>NotebookLM 知识库 8：客户 FAQ 库</h6>
+      <span class="tool-badge">NotebookLM</span>
+    </div>
+    <div class="template-body" id="body-87">
+      <label>👤 角色设定</label>
+      <textarea id="role-87" rows="3">你是一位拥有超过 40 年企业知识管理经验的 AI 应用专家。你擅长用 NotebookLM 把散落在各处的企业知识（PDF、Excel、文件）整合成一个「随问随答」的 AI 知识库，让团队成员不用再翻文件、不用再问老员工，AI 直接给出基于真实资料的精准回答。</textarea>
+      <label>📋 情境描述</label>
+      <textarea id="ctx-87" rows="4">我上传了客服系统汇出的 500 条客户提问记录，想建一个标准 FAQ 知识库，让客服团队有统一的回答。</textarea>
+      <label>🎯 期望产出</label>
+      <textarea id="exp-87" rows="4">上传提问记录后测试：「客户问产品的保固期是多久，请给我标准回答」「最常被问的 5 个问题是什么？」「整理一份新客服人员必读的 FAQ 清单」。</textarea>
+      <div>
+        <button class="btn-generate" onclick="generatePrompt(87)"><i class="bi bi-magic"></i> 产生提示词</button>
+        <button class="btn-copy" onclick="copyPrompt(87)"><i class="bi bi-clipboard"></i> 一键复制</button>
+      </div>
+      <div class="output-area" id="output-87"></div>
+    </div>
+  </div>
+
+  <div class="template-card" data-category="NLM 知识库">
+    <div class="template-header" onclick="toggleTemplate(88)">
+      <h6>NotebookLM 知识库 9：市场报告库</h6>
+      <span class="tool-badge">NotebookLM</span>
+    </div>
+    <div class="template-body" id="body-88">
+      <label>👤 角色设定</label>
+      <textarea id="role-88" rows="3">你是一位拥有超过 40 年企业知识管理经验的 AI 应用专家。你擅长用 NotebookLM 把散落在各处的企业知识（PDF、Excel、文件）整合成一个「随问随答」的 AI 知识库，让团队成员不用再翻文件、不用再问老员工，AI 直接给出基于真实资料的精准回答。</textarea>
+      <label>📋 情境描述</label>
+      <textarea id="ctx-88" rows="4">我上传了 McKinsey、Gartner 等 5 份行业研究报告到 NotebookLM，想随时查询市场趋势数据。</textarea>
+      <label>🎯 期望产出</label>
+      <textarea id="exp-88" rows="4">上传报告后测试：「2026 年东南亚 AI 市场的预估规模是多少？」「哪些行业采用 AI 的速度最快？」「整理 5 个我可以在提案中引用的关键统计数据」。</textarea>
+      <div>
+        <button class="btn-generate" onclick="generatePrompt(88)"><i class="bi bi-magic"></i> 产生提示词</button>
+        <button class="btn-copy" onclick="copyPrompt(88)"><i class="bi bi-clipboard"></i> 一键复制</button>
+      </div>
+      <div class="output-area" id="output-88"></div>
+    </div>
+  </div>
+
+  <div class="template-card" data-category="NLM 知识库">
+    <div class="template-header" onclick="toggleTemplate(89)">
+      <h6>NotebookLM 知识库 10：提案范本库</h6>
+      <span class="tool-badge">NotebookLM</span>
+    </div>
+    <div class="template-body" id="body-89">
+      <label>👤 角色设定</label>
+      <textarea id="role-89" rows="3">你是一位拥有超过 40 年企业知识管理经验的 AI 应用专家。你擅长用 NotebookLM 把散落在各处的企业知识（PDF、Excel、文件）整合成一个「随问随答」的 AI 知识库，让团队成员不用再翻文件、不用再问老员工，AI 直接给出基于真实资料的精准回答。</textarea>
+      <label>📋 情境描述</label>
+      <textarea id="ctx-89" rows="4">我上传了过去 10 份成功的客户提案到 NotebookLM，想快速复用过去的提案内容和架构。</textarea>
+      <label>🎯 期望产出</label>
+      <textarea id="exp-89" rows="4">上传提案后测试：「帮我找出过去提案中用过的最佳开场故事」「整理过去提案中的 ROI 计算方法」「如果新客户是餐饮业，从过去提案中找出最相关的内容和案例」。</textarea>
+      <div>
+        <button class="btn-generate" onclick="generatePrompt(89)"><i class="bi bi-magic"></i> 产生提示词</button>
+        <button class="btn-copy" onclick="copyPrompt(89)"><i class="bi bi-clipboard"></i> 一键复制</button>
+      </div>
+      <div class="output-area" id="output-89"></div>
+    </div>
+  </div>
+
+</div>
+
+<!-- Tools -->
+<section class="tools-section">
+  <div class="container">
+    <h4 style="color: var(--brand-cyan); margin-bottom: 1.5rem;"><i class="bi bi-tools"></i> 课程工具箱</h4>
+    <div class="row">
+      <div class="col-md-6">
+        <a href="https://chatgpt.com" target="_blank" class="tool-link"><span class="tool-name">ChatGPT</span><span class="tool-url">chatgpt.com</span></a>
+        <a href="https://gemini.google.com" target="_blank" class="tool-link"><span class="tool-name">Gemini</span><span class="tool-url">gemini.google.com</span></a>
+        <a href="https://grok.com" target="_blank" class="tool-link"><span class="tool-name">Grok</span><span class="tool-url">grok.com</span></a>
+        <a href="https://www.perplexity.ai" target="_blank" class="tool-link"><span class="tool-name">Perplexity</span><span class="tool-url">perplexity.ai</span></a>
+      </div>
+      <div class="col-md-6">
+        <a href="https://notebooklm.google.com" target="_blank" class="tool-link"><span class="tool-name">NotebookLM</span><span class="tool-url">notebooklm.google.com</span></a>
+        <a href="https://manus.im" target="_blank" class="tool-link"><span class="tool-name">Manus</span><span class="tool-url">manus.im</span></a>
+        <a href="https://claude.ai" target="_blank" class="tool-link"><span class="tool-name">Claude AI</span><span class="tool-url">claude.ai</span></a>
+        <a href="https://v2.chateverywhere.app/zh/meeting-transcription" target="_blank" class="tool-link"><span class="tool-name">会议记录小帮手</span><span class="tool-url">chateverywhere.app</span></a>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- Instructor -->
+<section class="instructor">
+  <div class="container">
+    <h4><i class="bi bi-person-badge"></i> 讲师介绍</h4>
+    <h5 style="color: #fff; margin-top: 1rem;">黄敬峰｜AI 峰哥｜阿峰老师</h5>
+    <div class="row mt-3">
+      <div class="col-md-6">
+        <ul style="color: var(--brand-gray); font-size: 0.9rem;">
+          <li>Autolab 创办人｜企业 AI 实战培训专家</li>
+          <li>服务 400+ 企业，培训 10,000+ 商务人士</li>
+          <li>培训足迹：台湾、马来西亚、日本及亚洲各地</li>
+          <li>心法：「会用、懂用、好用、每天用」</li>
+        </ul>
+      </div>
+      <div class="col-md-6">
+        <ul style="color: var(--brand-gray); font-size: 0.9rem;">
+          <li>金融保险：国泰人寿、群益投信</li>
+          <li>科技制造：TOTO 东陶、ViewSonic、英业达、明纬</li>
+          <li>政府机关：外贸协会、基隆法院、嘉义县政府</li>
+          <li>马来西亚：BNI Malaysia、JCI 新山</li>
+        </ul>
+      </div>
+    </div>
+    <p style="margin-top: 1rem;">
+      <a href="mailto:ai@autolab.cloud" style="color: var(--brand-cyan);"><i class="bi bi-envelope"></i> ai@autolab.cloud</a> &nbsp;
+      <a href="https://www.autolab.cloud" target="_blank" style="color: var(--brand-cyan);"><i class="bi bi-globe"></i> www.autolab.cloud</a>
+    </p>
+  </div>
+</section>
+
+<!-- Footer -->
+<footer>
+  <div class="container">
+    <p>JCI 新山 AI 赋能销售工作坊 — 2026.04.11</p>
+    <p>你是机长，AI 是机组人员</p>
+    <p>&copy; 2026 Autolab.cloud ｜ AI 峰哥</p>
+  </div>
+</footer>
+
+<script>
+function toggleTemplate(id) {
+  const body = document.getElementById('body-' + id);
+  body.classList.toggle('show');
+}
+
+function filterTemplates(cat) {
+  document.querySelectorAll('.filter-btn').forEach(b => b.classList.remove('active'));
+  event.target.classList.add('active');
+  
+  let count = 0;
+  document.querySelectorAll('.template-card').forEach(card => {
+    if (cat === 'all' || card.dataset.category === cat) {
+      card.style.display = '';
+      count++;
+    } else {
+      card.style.display = 'none';
+    }
+  });
+  document.getElementById('templateCount').textContent = '显示 ' + count + ' 个模板';
+}
+
+function generatePrompt(id) {
+  const role = document.getElementById('role-' + id).value;
+  const ctx = document.getElementById('ctx-' + id).value;
+  const exp = document.getElementById('exp-' + id).value;
+  
+  const prompt = `请根据以下「角色、情境、期望」三要素，产出专业且可直接使用的内容。
+
+【角色】
+${role}
+
+【情境】
+${ctx}
+
+【期望】
+${exp}`;
+  
+  const output = document.getElementById('output-' + id);
+  output.textContent = prompt;
+  output.classList.add('show');
+}
+
+function copyPrompt(id) {
+  const output = document.getElementById('output-' + id);
+  if (!output.classList.contains('show')) {
+    generatePrompt(id);
+  }
+  
+  navigator.clipboard.writeText(output.textContent).then(() => {
+    const toast = document.getElementById('toast');
+    toast.style.display = 'block';
+    setTimeout(() => { toast.style.display = 'none'; }, 2000);
+  });
+}
+</script>
+</body>
+</html>
